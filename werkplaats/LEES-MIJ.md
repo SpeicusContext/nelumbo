@@ -19,9 +19,12 @@ Uit de werkplaats neemt niemand contact op met het project.
 
 ## Hoe het verkeer loopt
 
-- **Hun werk naar ons:** `git fetch origin`, dan `origin/develop` *mergen* in
-  `aiworkbench/main`. Niet rebasen: de sub-branches staan op de stam, en een
-  rebase herschrijft de commits waarop zij staan.
+- **Hun werk naar ons:** `git fetch upstream`, dan `upstream/develop` *mergen*
+  in `aiworkbench/main`. Niet rebasen: de sub-branches staan op de stam, en een
+  rebase herschrijft de commits waarop zij staan. `upstream` wijst rechtstreeks
+  naar ModelingValueGroup/nelumbo en kan alleen lezen. De fork `origin` loopt
+  daardoor stil achter; sync hem pas wanneer er een bijdrage-branch naartoe
+  gaat.
 - **Ons werk naar hen:** `git switch -c bijdrage/<naam> origin/develop`, dan
   `git cherry-pick <commit>`. De cherry-pick is een nieuwe commit zonder
   werkplaats-geschiedenis.
@@ -47,6 +50,19 @@ git config werkplaats.anker "$(git log --format=%H --diff-filter=A -- werkplaats
 
 Zonder declaratie sluit de hook elke push. Dat is de bedoeling.
 
+Twee dingen horen bij dezelfde opzet en leven evenmin in versiebeheer:
+
+```sh
+# Het project van ModelingValueGroup, alleen-lezen. Het push-adres is bewust
+# geen repository; hun tags komen niet mee (hun v*-tags starten een release).
+git remote add upstream https://github.com/ModelingValueGroup/nelumbo.git
+git remote set-url --push upstream GEEN-PUSH
+git config remote.upstream.tagOpt --no-tags
+
+# Zie §Bestanden die nooit in een commit horen.
+git update-index --skip-worktree .claude/settings.local.json
+```
+
 ### Wat de hook niet vangt
 
 `git push --no-verify` slaat hem over. Hij bewaakt tegen vergeten, niet tegen
@@ -56,5 +72,24 @@ bestand met de hand in een bijdrage-branch kopieert, passeert.
 ## Bestanden die nooit in een commit horen
 
 `.claude/settings.local.json` is getrackt in het project en wordt door de
-harness lokaal gewijzigd (bijvoorbeeld door `/add-dir`). Commit daarom per pad,
-nooit met `git add -A`.
+harness lokaal gewijzigd (bijvoorbeeld door `/add-dir`, dat er een pad uit de
+thuismap in schrijft). Met `skip-worktree` slaat git het bestand over: de
+wijziging wordt niet gemeld en niet meegenomen. Commit desondanks per pad, nooit
+met `git add -A` — de vlag leeft alleen op deze machine.
+
+Past het project dit bestand zelf aan, dan weigert een merge met een melding
+die het bestand noemt. Dan: `--no-skip-worktree`, `git stash`, mergen,
+`git stash pop`, en de vlag terugzetten.
+
+## Wat de build van het project met onze bestanden doet
+
+De taak `:mvgcorrector` draait bij elke build mee en zet de LGPL-kop van het
+project in bronbestanden die hem missen. Gemeten 2026-09-21: bij een kale
+`./gradlew test` wijzigde hij niets. Volgens de `CLAUDE.md` van het project
+corrigeert hij de kop automatisch; of hij dat ook doet bij een Java-bestand dat
+wij toevoegen is niet gemeten. Controleer `git status` na de eerste build
+waarin zo'n bestand meedraait.
+
+## Metingen
+
+`werkplaats/metingen/` bevat wat gemeten is, per datum, zonder duiding.
