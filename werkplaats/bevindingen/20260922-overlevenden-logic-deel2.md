@@ -130,18 +130,15 @@ niet als er niets te doen was), `InferResult$13.lambda$isResolved$0`,
 
 ## Stand van het leeswerk
 
-| deel | methoden | stand |
-|---|---|---|
-| pseudo-getest (Descartes) | 80 | gelezen — `20260922-pseudo-getest-gelezen.md` |
-| deels getest (Descartes) | 38 | gelezen — `20260922-deels-getest-gelezen.md` |
-| overlevenden gewone PIT, `logic` | 27 | gelezen — dit bestand |
-| overlevenden gewone PIT, `syntax` | 104 mutanten | **nog niet gelezen** |
-| idem, wortelpakket | 51 mutanten | **nog niet gelezen** |
-| idem, `lang` | 33 mutanten | **nog niet gelezen** |
-| idem, `patterns` | 26 mutanten | **nog niet gelezen** |
-| idem, `datetime` en de kleine datatypes | 16 mutanten | **nog niet gelezen** |
+**Afgerond op 2026-09-22.** Alle 501 overlevenden en alle 118 methoden die
+Descartes aanwees zijn gelezen. De delen na dit bestand:
+`20260922-overlevenden-syntax.md` (104 mutanten) en
+`20260922-overlevenden-rest.md` (126 mutanten, plus de samenvatting over de
+kern als geheel).
 
-Het hulpscript waarmee een deel wordt opgehaald staat in
-`build/lenzen/lezen/extract.py` (niet in versiebeheer); het neemt de naam van
-een pakket en drukt per ongelezen methode de bron af met de overlevende
-mutanten per regel gemarkeerd.
+Het hulpscript waarmee een deel wordt opgehaald is
+`werkplaats/lenzen/lees_overlevenden.py`; het neemt de naam van een pakket en
+drukt per ongelezen methode de bron af met de overlevende mutanten per regel
+gemarkeerd. Let op: het toont hooguit 45 regels per methode — bij een langere
+methode vallen latere mutanten buiten beeld (2026-09-22: 12 stuks, apart
+opgehaald).
