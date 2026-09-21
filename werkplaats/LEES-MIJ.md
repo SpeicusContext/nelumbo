@@ -101,6 +101,15 @@ meting meent te zien, met per bevinding een status (vermoeden, getoetst,
 weerlegd, voorgelegd). Op een meting kun je bouwen; een bevinding toets je
 eerst. Zie `werkplaats/bevindingen/LEES-MIJ.md`.
 
+## Gereedschap
+
+`werkplaats/GEREEDSCHAP.md` zegt waarmee er gemeten wordt, met welke versies,
+en vooral onder welke **vlaggen** — `-ea`, `PARALLEL_COLLECTIONS`,
+`RANDOM_NELUMBO`, en welke tests meedraaiden. Drie keer bleek een uitkomst
+niet van de code af te hangen maar van een instelling; een meting zonder haar
+vlaggen is daarom geen meting. Lees dat bestand voordat je een meting
+gebruikt.
+
 ## Lenzen
 
 `werkplaats/lenzen/` bevat de meetinstrumenten. Elk init-script legt zich met

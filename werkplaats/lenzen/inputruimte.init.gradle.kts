@@ -71,6 +71,12 @@ rootProject {
                 showCauses = true
                 exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
             }
+            // jqwik legt de mislukte gevallen vast om ze de volgende run als
+            // eerste te proberen. Standaard schrijft het .jqwik-database in de
+            // WORTEL van de repository — dat is andermans map, en hun
+            // .gitignore noemt het bestand niet. Wij laten geen sporen achter
+            // in hun boom: het gaat naar build/, dat zij zelf al negeren.
+            systemProperty("jqwik.database", layout.buildDirectory.file("lenzen/jqwik-database").get().asFile.path)
             doFirst {
                 println("input-ruimte-lens: jqwik 1.9.3, eigenschappen uit $EIGENSCHAPPEN")
             }
