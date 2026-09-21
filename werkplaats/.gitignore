@@ -1,0 +1,3 @@
+# Alleen voor de werkplaats. Deze map bestaat niet op develop/master, dus dit
+# bestand raakt de .gitignore van het project niet.
+__pycache__/
