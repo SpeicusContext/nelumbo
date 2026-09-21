@@ -93,3 +93,16 @@ waarin zo'n bestand meedraait.
 ## Metingen
 
 `werkplaats/metingen/` bevat wat gemeten is, per datum, zonder duiding.
+
+## Bevindingen
+
+`werkplaats/bevindingen/` bevat de duiding: wat iemand in de code of in een
+meting meent te zien, met per bevinding een status (vermoeden, getoetst,
+weerlegd, voorgelegd). Op een meting kun je bouwen; een bevinding toets je
+eerst. Zie `werkplaats/bevindingen/LEES-MIJ.md`.
+
+## Lenzen
+
+`werkplaats/lenzen/` bevat de meetinstrumenten. Elk init-script legt zich met
+`./gradlew -I <script>` van buitenaf over de build van het project; de kop van
+elk script zegt wat het meet, hoe je het draait en wat het niet zegt.
