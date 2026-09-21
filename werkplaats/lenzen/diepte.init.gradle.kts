@@ -63,7 +63,24 @@ rootProject {
         // pakket dat de tests nauwelijks raken en dat alleen "geen dekking" zou
         // opleveren. Wat hier staat hoort in het meetbestand genoemd te worden.
         val uitgesloten = (findProperty("lensDiepteUitgesloten") as String?)?.trim().orEmpty()
-        val rapportMap = layout.buildDirectory.dir("reports/lenzen/diepte")
+        // Optioneel: -PlensDiepteEngine=descartes wisselt de mutatie-engine. De
+        // standaard-engine van PIT maakt kleine wijzigingen (een voorwaarde
+        // omdraaien); Descartes haalt de HELE inhoud van een methode weg en
+        // laat hem een vaste waarde teruggeven. Overleeft dat, dan merkt geen
+        // enkele test wat die methode doet: een "pseudo-geteste" methode. Dat
+        // is een vraag van de ORACLE-lens (controleren de tests de uitkomst
+        // wel?), gesteld met het gereedschap van de diepte-lens. Het rapport
+        // gaat daarom naar een eigen map.
+        //   eu.stamp-project:descartes 1.3.4 — STAMP-project/pitest-descartes,
+        //   sinds 2017, LGPL-3.0, Maven Central (herkomst nagelopen 2026-09-22)
+        val engine = (findProperty("lensDiepteEngine") as String?)?.trim().orEmpty()
+        if (engine.isNotEmpty() && engine != "descartes") {
+            throw GradleException("diepte-lens: -PlensDiepteEngine='$engine' ken ik niet. Laat hem weg, of geef 'descartes'.")
+        }
+        if (engine == "descartes") {
+            dependencies.add("pitest", "eu.stamp-project:descartes:1.3.4")
+        }
+        val rapportMap = layout.buildDirectory.dir(if (engine == "descartes") "reports/lenzen/oracle" else "reports/lenzen/diepte")
 
         configure<PitestPluginExtension> {
             pitestVersion.set("1.30.0")
@@ -74,6 +91,9 @@ rootProject {
             if (uitgesloten.isNotEmpty()) {
                 excludedClasses.set(uitgesloten.split(",").map { it.trim() })
             }
+            if (engine == "descartes") {
+                mutationEngine.set("descartes")
+            }
             targetTests.set(listOf("org.modelingvalue.nelumbo.test.*"))
             excludedTestClasses.set(
                 listOf(
@@ -81,6 +101,21 @@ rootProject {
                     "org.modelingvalue.nelumbo.test.SudokuExamplesTest",
                 )
             )
+            // Assertions AAN in de test-JVM's van PIT. Gradle zet ze voor een
+            // gewone Test-taak standaard aan; PIT doet dat niet. Zonder deze
+            // regel zijn de `assert`-statements in de kern (13 stuks, geteld
+            // 2026-09-22) tijdens mutatie dood: een mutant die een assert zou
+            // laten afgaan, overleeft dan ten onrechte. Het instrument hoort de
+            // tests te draaien zoals de build dat doet.
+            //   Ontbrak tot 2026-09-22; de metingen tot en met
+            //   20260922-oracle-descartes.md zijn zónder -ea gedaan. Gemeten
+            //   effect: klein. Geen enkele mutant van de kern-run zat op een
+            //   assert-regel, en de zelfcontroles Tokenizer.checkToken en
+            //   .checkAssertions blijven ook mét -ea pseudo-getest — een
+            //   controle die nooit afgaat kun je weghalen zonder dat iets
+            //   verandert. Dat -ea de minions bereikt is nagegaan met --info
+            //   (`--jvmArgs=-ea` in de PIT-aanroep).
+            jvmArgs.set(listOf("-ea"))
             // 8 kernen, maar bij de meting van 2026-09-21 slechts 2 GB vrij:
             // elke draad is een eigen test-JVM.
             threads.set(3)
@@ -99,7 +134,11 @@ rootProject {
                         "bijvoorbeeld 'org.modelingvalue.nelumbo.logic.*'. De hele kern muteren is een bewuste keuze."
                     )
                 }
-                println("diepte-lens: doel = $doel" + if (uitgesloten.isNotEmpty()) ", uitgesloten = $uitgesloten" else "")
+                println(
+                    "diepte-lens: doel = $doel" +
+                    (if (uitgesloten.isNotEmpty()) ", uitgesloten = $uitgesloten" else "") +
+                    ", engine = ${engine.ifEmpty { "gregor (standaard)" }}"
+                )
             }
             // De bewaker: is er werkelijk gemeten?
             doLast {
