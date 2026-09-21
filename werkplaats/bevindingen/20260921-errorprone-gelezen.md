@@ -9,8 +9,30 @@ tenzij er "gemeten" bij staat.
 
 ## B-011 — de dubbelklik-detectie leunt op gedrag dat vanaf JDK 22 mogelijk niet meer geldt
 
-**Status: vermoeden** — *de meest kansrijke van dit bestand; niet te toetsen op
-deze machine (alleen JDK 21 aanwezig)*
+**Status: weerlegd voor JDK 25** op 2026-09-21 — was *vermoeden*. Open voor
+JDK 22–24.
+
+**De toets.** Temurin 25.0.4.1+1 is naast 21 geïnstalleerd (`~/.local/jdk-25`)
+en op beide is een programma van tien regels gedraaid dat `System.console()`
+afdrukt, in drie situaties:
+
+| situatie | JDK 21 | JDK 25 |
+|---|---|---|
+| geen terminal (stdin en stdout omgeleid) | `null` | `null` |
+| alleen stdin omgeleid | `null` | `null` |
+| wél een terminal (pseudo-tty via `script`) | een `Console` | een `Console`, `isTerminal()` = `true` |
+
+Op JDK 25 geeft `System.console()` zonder terminal dus `null`, net als op 21.
+De dubbelklik-detectie van het project werkt daar zoals bedoeld. De
+waarschuwing van Error Prone beschrijft het gedrag dat met JDK 22 kwam; op 25
+is het kennelijk teruggedraaid. **Niet gemeten:** JDK 22, 23 en 24. Dat zijn
+geen LTS-versies en ze worden niet meer onderhouden, maar wie er een draait kan
+het probleem hebben.
+
+**Les.** Dit was de bevinding die het meest beloofde, en hij klopte niet voor
+de JDK die ertoe doet. De bron was één melding van een gereedschap, niet een
+waarneming. De tekst hieronder is de oorspronkelijke vastlegging en blijft
+staan.
 
 **Gemeten:** Error Prone meldt vier keer `SystemConsoleNull`: "System.console()
 no longer returns null in JDK 22 and newer versions". De vier plekken, met `rg`
