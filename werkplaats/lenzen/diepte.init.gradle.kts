@@ -59,6 +59,10 @@ rootProject {
         apply<PitestPlugin>()
 
         val doel = (findProperty("lensDiepteDoel") as String?)?.trim().orEmpty()
+        // Optioneel: klassen binnen het doel die buiten de run blijven, bv. een
+        // pakket dat de tests nauwelijks raken en dat alleen "geen dekking" zou
+        // opleveren. Wat hier staat hoort in het meetbestand genoemd te worden.
+        val uitgesloten = (findProperty("lensDiepteUitgesloten") as String?)?.trim().orEmpty()
         val rapportMap = layout.buildDirectory.dir("reports/lenzen/diepte")
 
         configure<PitestPluginExtension> {
@@ -66,6 +70,9 @@ rootProject {
             junit5PluginVersion.set("1.2.3")
             if (doel.isNotEmpty()) {
                 targetClasses.set(doel.split(",").map { it.trim() })
+            }
+            if (uitgesloten.isNotEmpty()) {
+                excludedClasses.set(uitgesloten.split(",").map { it.trim() })
             }
             targetTests.set(listOf("org.modelingvalue.nelumbo.test.*"))
             excludedTestClasses.set(
@@ -92,7 +99,7 @@ rootProject {
                         "bijvoorbeeld 'org.modelingvalue.nelumbo.logic.*'. De hele kern muteren is een bewuste keuze."
                     )
                 }
-                println("diepte-lens: doel = $doel")
+                println("diepte-lens: doel = $doel" + if (uitgesloten.isNotEmpty()) ", uitgesloten = $uitgesloten" else "")
             }
             // De bewaker: is er werkelijk gemeten?
             doLast {

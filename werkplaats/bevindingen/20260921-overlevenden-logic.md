@@ -67,8 +67,11 @@ zegt.
 
 ## B-003 — gelijkheid over geneste termen met een variabele is mogelijk ongetest
 
-**Status: vermoeden** (gelezen en doorzocht, niet getoetst) — *de meest
-kansrijke van dit bestand*
+**Status: getoetst** op 2026-09-21 — was *vermoeden*. De proef en de uitkomst
+staan in `20260921-gelijkheid-over-termen.md`: voor een niet-generieke `Struct`
+is het gedrag juist en ontbreekt alleen de test. De proef bracht daarnaast
+B-005 en B-006 aan het licht. De tekst hieronder is de oorspronkelijke
+vastlegging en blijft staan.
 
 **Gemeten:** in `Equal.eq(Object, Object, boolean[])`
 (`logic/Equal.java:96-125`) overleven drie mutanten rond de tak voor geneste
