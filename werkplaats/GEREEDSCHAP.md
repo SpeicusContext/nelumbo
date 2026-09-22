@@ -81,6 +81,7 @@ uitkomst is nagekeken.
 | `herhaalmeting.sh` | shell | de suite N keer, met de uitslagen per run | — |
 | `VormTestcode.java` | Java | invarianten over de testcode, via javac's Tree API | valstrik-bestand |
 | `OracleBuurman.java` | Java | hangt een antwoord af van zijn buren? | controle in twee richtingen |
+| `nl_mutatie.py` | Python | diepte-lens op de Nelumbo-stdlib: muteert een regel en kijkt of de testbestanden het merken | controle-run vooraf, bewaker op no-op-mutanten |
 
 Taalkeuze volgens `philosophy.md` §native testen: Java waar de eigen parser of
 de eigen API nodig is, Python waar het om een rapport omrekenen gaat.
@@ -206,6 +207,12 @@ Niets, en dat is opzet.
 - jqwik schreef standaard `.jqwik-database` in de **wortel** van hun repo, en
   hun `.gitignore` noemt dat bestand niet. Het init-script legt dat pad om
   naar `build/`.
+- De JUnit-weg van Jazzer doet hetzelfde, en erger: de proef van 2026-09-22
+  liet `.cifuzz-corpus/` en een `crash-<hash>`-bestand in de wortel achter,
+  beide ongenoemd in hun `.gitignore`. Handmatig opgeruimd. Dat is, naast de
+  stuurbare looptijd, een tweede gemeten reden om de eigen driver te
+  gebruiken: daar wijzen `--reproducer_path` en `-artifact_prefix` naar
+  `build/`.
 - `.claude/settings.local.json` staat op `skip-worktree`, zodat de harness het
   niet per ongeluk in een commit meeneemt.
 - Uitzondering: `mvgcorrector` draait bij elke build van het project mee en zet
@@ -218,5 +225,5 @@ Niets, en dat is opzet.
 |---|---|
 | Diepte | fuzz-doelen voor de parser, de evaluator en de datatypes; er is er nu één, voor de tokenizer |
 | Input-ruimte | eigenschappen voor de parser, de evaluator en de datatypes; er is er nu één, voor de tokenizer |
-| alle | elke taal behalve Java: `.nl` (waarvan 398 regels stdlib-productiecode), TypeScript (638), Gradle-Kotlin (965), Lua (117). Alleen shell is met shellcheck aangeraakt. |
-| Breedte | dekking van `.nl`-regels; JaCoCo meet de interpreter, niet het programma dat erin draait |
+| alle | TypeScript (638 regels), Gradle-Kotlin (965), Lua (117). Alleen shell is met shellcheck aangeraakt. `.nl` is sinds 2026-09-22 wél gemeten, met mutatie in plaats van dekking. |
+| Breedte | dekking van `.nl`-regels; JaCoCo meet de interpreter, niet het programma dat erin draait. De diepte-lens voor `.nl` (`nl_mutatie.py`) omzeilt dat: die vraagt niet welke regels geraakt worden maar of de tests een wijziging merken. |
