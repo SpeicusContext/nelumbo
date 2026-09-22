@@ -49,6 +49,7 @@ vandaag. Herkomst nagelopen op 2026-09-21/22.
 | Vorm | spotbugs-gradle-plugin / SpotBugs | 6.5.11 / 4.10.4 | Apache-2.0 / LGPL-2.1 | 2017 / 2016 | Plugin Portal / Central |
 | Vorm | gradle-errorprone-plugin / Error Prone | 5.1.1 / 2.50.0 | Apache-2.0 | 2018 / 2014 | Plugin Portal / Central |
 | Input-ruimte | **jqwik** | **1.9.3** | EPL-2.0 | 2016 | Maven Central |
+| Fuzzing | Jazzer (eigen driver, niet via JUnit) | 0.30.0 | Apache-2.0 | 2021 | Maven Central |
 
 **De pin op jqwik is een afweer en geen voorkeur voor oud.**
 `languages/java/toolchain.md` in de dotfiles: versie 1.10.0 (2026-05-25)
@@ -83,6 +84,41 @@ uitkomst is nagekeken.
 
 Taalkeuze volgens `philosophy.md` §native testen: Java waar de eigen parser of
 de eigen API nodig is, Python waar het om een rapport omrekenen gaat.
+
+## Alles wat in JUnit haakt, hangt aan de hernummering
+
+Gemeten 2026-09-22, en dit is een eigenschap van het Java-testlandschap van dit
+moment, niet van dit project.
+
+JUnit bestond uit twee delen met eigen nummers: het deel waarin je tests
+schrijft (5.x) en de motor die ze uitvoert, het *platform* (1.x). In JUnit 6
+zijn die gelijkgetrokken: het platform sprong van 1.13 naar 6.0. Een grote
+sprong in het nummer, niet per se in de code.
+
+Elk meetinstrument hier haakt in dat platform en is gebouwd tegen de oude
+nummering. Nelumbo draait op JUnit 6.1.3, en daar meten wij tegen — een lens
+die het project in een andere opstelling draait, meet het project niet.
+
+| instrument | gebouwd tegen | op 6.1.3 |
+|---|---|---|
+| PIT (`pitest-junit5-plugin` 1.2.3) | platform 1.x | werkt |
+| jqwik 1.9.3 | platform 1.13.1 | werkt |
+| `jazzer-junit` 0.30.0 | Jupiter 5.9 / platform 1.9 | **doet stil niets** |
+
+Die laatste is de gevaarlijke: groen in anderhalve seconde, geen melding dat er
+niet gefuzzd werd. Jazzer heeft JUnit echter niet nodig — het heeft een eigen
+driver, en die werkt wel. De fuzz-lens gebruikt daarom die driver.
+
+**Voorspelling, en dus een controlepunt:** elk volgend gereedschap dat zich in
+JUnit haakt, moet op ditzelfde punt gecontroleerd worden — en de controle is
+niet "draait het groen" maar "heeft het werkelijk iets gedaan". Elke lens hier
+heeft daarom een bewaker die een lege run afkeurt.
+
+**Een andere testrunner kiezen helpt niet** (gemeten 2026-09-22): Spock 2.4 en
+Kotest 6.2 zijn zélf JUnit-Platform-engines en hangen dus aan dezelfde
+nummering. TestNG 7.12 is de enige die dat niet doet, en die kost PIT, jqwik en
+Jazzer tegelijk. Dat staat ook zo in `languages/java/toolchain.md` van de
+dotfiles: "Wie een andere runner kiest, verliest drie lenzen tegelijk."
 
 ## De vlaggen die de uitkomst bepalen
 
@@ -147,7 +183,7 @@ Niets, en dat is opzet.
 
 | lens | ontbreekt |
 |---|---|
-| Diepte | fuzzing (Jazzer) — nog niet opgezet |
+| Diepte | fuzz-doelen voor de parser, de evaluator en de datatypes; er is er nu één, voor de tokenizer |
 | Input-ruimte | eigenschappen voor de parser, de evaluator en de datatypes; er is er nu één, voor de tokenizer |
 | alle | elke taal behalve Java: `.nl` (waarvan 398 regels stdlib-productiecode), TypeScript (638), Gradle-Kotlin (965), Lua (117). Alleen shell is met shellcheck aangeraakt. |
 | Breedte | dekking van `.nl`-regels; JaCoCo meet de interpreter, niet het programma dat erin draait |
