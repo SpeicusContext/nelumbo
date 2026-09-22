@@ -189,6 +189,57 @@ class GeneratieTest(unittest.TestCase):
         self.assertNotIn("argumenten omgedraaid", self._soorten("f(a,a)=b <=>  g(a,a,b)"))
         self.assertIn("argumenten omgedraaid", self._soorten("f(a,b)=c <=>  g(a,b,c)"))
 
+    def test_argumenten_omdraaien_laat_de_rest_staan(self) -> None:
+        """Tot 2026-09-22 eiste het patroon precies twee argumenten, waardoor
+        elke drie-plaatsige regel ongemuteerd bleef — het leeuwendeel van de
+        stdlib."""
+        self.assertIn("a+b=c <=>  add(b,a,c)", self._na("a+b=c <=>  add(a,b,c)"))
+        self.assertIn("r=f(b,a,c,d)", self._na("r=f(a,b,c,d)"))
+
+    def test_binaire_min_wordt_gemuteerd(self) -> None:
+        self.assertIn("rekenteken - -> +", self._soorten("a-b=c <=>  add(c,b,a)"))
+        self.assertIn("-a=b  <=>  0+a=b", self._na("-a=b  <=>  0-a=b"))
+
+    def test_unaire_min_blijft_staan(self) -> None:
+        """`b=-a` naar `b=+a` is geen semantische mutatie maar een ontleedfout:
+        de operand-context aan beide kanten houdt hem buiten schot."""
+        self.assertNotIn("rekenteken - -> +", self._soorten("b=-a if a<0"))
+
+    def test_implicatiepijl_wordt_niet_als_min_gelezen(self) -> None:
+        self.assertNotIn("rekenteken - -> +", self._soorten("p1->p2  <=>  !p1|p2"))
+
+    def test_deling_wordt_gemuteerd(self) -> None:
+        self.assertIn("a*b=c <=>  mult(c,b,a)", self._na("a/b=c <=>  mult(c,b,a)"))
+
+    def test_verzamelingsoperatoren(self) -> None:
+        self.assertIn("s1 || s2 = s3", self._na("s1 && s2 = s3     <=>  intersection(s1, s2, s3)")[0])
+        self.assertIn("s1 && s2 = s3", self._na("s1 || s2 = s3     <=>  union(s1, s2, s3)")[0])
+
+    def test_disjunctie_met_spaties_en_zonder(self) -> None:
+        self.assertIn("a<=b  <=>  a<b & a=b", self._na("a<=b  <=>  a<b | a=b"))
+        self.assertIn("p1->p2  <=>  !p1&p2", self._na("p1->p2  <=>  !p1|p2"))
+
+    def test_conjunctie_wordt_gemuteerd(self) -> None:
+        self.assertIn("(p1->p2)|(p2->p1)", self._na("p1<->p2 <=>  (p1->p2)&(p2->p1)")[0])
+
+    def test_kardinaliteitsstrepen_zijn_geen_disjunctie(self) -> None:
+        """`|a|=b` is de absolute waarde. Zou de disjunctie-mutatie hem raken,
+        dan werd het `&a|=b` — onzin die als "verworpen" zou meetellen.
+        De twee contexten (spatie-spatie of woord-woord) scheiden ze."""
+        for na in self._na("|a|=b <=>  b=a  if a>=0,"):
+            self.assertNotIn("&a|", na)
+            self.assertNotIn("|a&", na)
+        for na in self._na("|c|=i             <=>  size(c,i)"):
+            self.assertNotIn("&c|", na)
+
+    def test_dubbele_operator_wordt_niet_half_gemuteerd(self) -> None:
+        for na in self._na("s1 && s2 = s3 <=> f(s1,s2,s3)"):
+            self.assertNotIn("|&", na)
+            self.assertNotIn("&|", na)
+        for na in self._na("s1 || s2 = s3 <=> f(s1,s2,s3)"):
+            self.assertNotIn("|&", na)
+            self.assertNotIn("&|", na)
+
     def test_commentaar_telt_niet_mee(self) -> None:
         self.assertEqual(self._na("// a>b is hier maar commentaar"), [])
 

@@ -2,24 +2,33 @@
 
 Dit bestand legt vast wat gemeten is, zonder duiding.
 
-> **HERZIEN 2026-09-22, na een audit op de lens zelf.** De eerste versie van dit
-> bestand telde verkeerd. Wat er stond en waarom het onjuist was staat onderaan
-> in §Wat hier eerst stond; de tabel hieronder is de tweede meting, met een
-> gerepareerd instrument. Kernverschil: **54% werd 59%**, en `integers` blijkt
-> niet 10 maar **12 van de 12** te doden.
+> **DERDE METING, 2026-09-22.** Dit bestand is twee keer herzien op één dag.
+> Eerst omdat de lens verkeerd telde (audit), daarna omdat het mutatiemenu te
+> smal was. Wat er stond staat onderaan in §Wat hier eerst stond.
+>
+> | meting | mutanten | gedood | score | aanleiding |
+> |---|---|---|---|---|
+> | 1 | 78 | 33 | 54% | — |
+> | 2 | 71 | 36 | 59% | audit: uitslag werd aan tekst afgelezen |
+> | 3 | **137** | **61** | **57%** | menu uitgebreid: `-`, `/`, `&`, `\|`, en argumentwisseling voorbij twee plaatsen |
+>
+> **57% is geen achteruitgang op 59%.** De twee getallen gaan over verschillende
+> verzamelingen mutanten: de derde meting stelt bijna twee keer zoveel vragen,
+> en juist de nieuwe vragen raken minder getoetste hoeken. Alleen de derde
+> kolom is met zichzelf te vergelijken.
 
 ## Wat er gedraaid is
 
 | | |
 |---|---|
-| Datum | 2026-09-22 (tweede meting, na herstel van de lens) |
+| Datum | 2026-09-22 (derde meting: hersteld instrument, verbreed menu) |
 | Commando | `python3 werkplaats/lenzen/nl_mutatie.py --toon-overlevenden` |
 | Onderwerp | de stdlib-modules onder `src/main/resources/org/modelingvalue/nelumbo/<module>/<module>.nl` |
 | Orakel | de tien testbestanden van het project onder `.../tests/*.nl`, met hun verwachte uitkomsten |
 | Methode | een gemuteerde kopie van één stdlib-bestand vóór het origineel op het classpath; de CLI draait daarmee alle testbestanden |
 | Vlaggen | `-ea`, `-DPARALLEL_COLLECTIONS=false` |
 | Code | `develop` `34b11881`; de boom van het project ongewijzigd, alles in een tijdelijke map |
-| Eigen toetsing | 27 unit-tests op de lens (`test_nl_mutatie.py`), groen |
+| Eigen toetsing | 37 unit-tests op de lens (`test_nl_mutatie.py`), groen |
 
 Dit is de eerste lens in deze werkplaats die géén Java meet. JaCoCo meet de
 interpreter, PIT muteert bytecode; de 398 regels stdlib-productiecode die in
@@ -83,33 +92,66 @@ dan de module importeren.
 
 | module | mutanten | gedood | w.v. crash | overleefd | verworpen |
 |---|---|---|---|---|---|
-| `datetime` | 30 | 8 | 0 | 20 | 2 |
-| `collections` | 12 | 4 | 1 | 4 | 4 |
-| `integers` | 12 | 12 | 2 | 0 | 0 |
-| `rationals` | 12 | 12 | 0 | 0 | 0 |
-| `strings` | 4 | 0 | 0 | 0 | 4 |
-| `logic` | 1 | 0 | 0 | 1 | 0 |
+| `datetime` | 58 | 14 | 1 | 28 | 16 |
+| `collections` | 26 | 8 | 1 | 8 | 10 |
+| `integers` | 21 | 17 | 3 | 4 | 0 |
+| `rationals` | 23 | 19 | 0 | 4 | 0 |
+| `strings` | 5 | 1 | 0 | 0 | 4 |
+| `logic` | 4 | 2 | 0 | 2 | 0 |
 | `lang` | 0 | 0 | 0 | 0 | 0 |
-| **totaal** | **71** | **36** | **3** | **25** | **10** |
+| **totaal** | **137** | **61** | **5** | **46** | **30** |
 
-Van de 61 mutanten die een programma opleveren is **59% gedood**.
+Van de 107 mutanten die een programma opleveren is **57% gedood**.
 
 `lang` levert geen mutanten: dat bestand bevat alleen declaraties en geen
 regels.
 
+### Twaalf overlevenden zijn kandidaat voor equivalentie
+
+Van de 46 overlevenden zijn er **twaalf** een argumentwisseling op een
+operatie die op taalniveau commutatief is: `add` (4×), `mult` (4×),
+`intersection`, `union` en `period_add` (2×). `a+b=c` en `b+a=c` horen
+hetzelfde te betekenen, en dan kán geen test ze onderscheiden.
+
+**Niet afgetrokken, en met opzet niet.** Juist `B-047` laat zien waarom: ook
+`eq(l1,l2)` → `eq(l2,l1)` ziet er equivalent uit, terwijl de Java-kant links
+en rechts aantoonbaar verschillend behandelt. Of `add` in deze taal werkelijk
+symmetrisch is, is een vraag en geen aanname — de regel wordt immers óók
+omgekeerd gebruikt (`a-b=c <=> add(c,b,a)`), en dan verschilt welke variabele
+waar gebonden wordt.
+
+De uitkomst ligt dus tussen twee grenzen:
+
+| aanname | score |
+|---|---|
+| alle twaalf zijn echte gaten | **57%** |
+| alle twaalf zijn equivalent | **64%** (61 van 95) |
+
+Welke van beide geldt, is per geval na te gaan en niet nagegaan.
+
 ### Overlevenden buiten `datetime`
 
-| plek | mutatie |
-|---|---|
-| `logic.nl:40` | `l1=l2 <=> eq(l1, l2)` → `eq(l2,l1)` |
-| `collections.nl:58` | `s1 > s2 <=> subset(s2, s1)` → `subset(s1,s2)` |
-| `collections.nl:66` | `s1 <= s2 <=> s1 < s2 \| s1 = s2` → `… s1 > s2 \| …` |
-| `collections.nl:67` | `s1 >= s2 <=> s1 > s2 \| s1 = s2` → `s1 <= s2 <=> …` |
-| `collections.nl:67` | idem → `… s1 < s2 \| s1 = s2` |
+| plek | mutatie | soort |
+|---|---|---|
+| `logic.nl:40` | `eq(l1, l2)` → `eq(l2,l1)` | zie `B-047` |
+| `logic.nl:43` | `E[l1](f1=l1 & f2=l1)` → `… \| …` | nieuw |
+| `collections.nl:58` | `subset(s2, s1)` → `subset(s1,s2)` | zie `B-048` |
+| `collections.nl:59` | `intersection(s1,s2,s3)` → `(s2,s1,s3)` | equivalentiekandidaat |
+| `collections.nl:60` | `union(s1,s2,s3)` → `(s2,s1,s3)` | equivalentiekandidaat |
+| `collections.nl:66` | `s1 < s2 \| s1 = s2` → `s1 > s2 \| …` | zie `B-048` |
+| `collections.nl:66` | idem → `s1 < s2 & s1 = s2` | nieuw |
+| `collections.nl:67` | `s1 >= s2` → `s1 <= s2` | zie `B-048` |
+| `collections.nl:67` | idem → `… s1 < s2 \| …` | zie `B-048` |
+| `collections.nl:67` | idem → `… s1 > s2 & …` | nieuw |
+| `integers.nl:31,32,33,34` | argumentwisseling op `add`/`mult` | equivalentiekandidaat |
+| `rationals.nl:33,34,35,36` | idem | equivalentiekandidaat |
 
-De twintig overlevenden in `datetime` zijn van dezelfde soort: de
+De 28 overlevenden in `datetime` zijn van dezelfde soort als eerder: de
 vergelijkingsoperatoren van `NDateTime`, `NDate`, `NTime` en `NPeriod` zijn
-vrijwel alle om te draaien zonder dat een test het merkt.
+vrijwel alle om te draaien zonder dat een test het merkt. Daar zijn nu acht
+gevallen bij gekomen waarin `|` naar `&` gaat — `a<=b <=> a<b & a=b` maakt de
+regel onvervulbaar, en geen test merkt het. In `integers` en `rationals`
+wordt diezelfde mutatie wél gedood.
 
 ## Grenzen van deze meting
 
@@ -120,15 +162,27 @@ vrijwel alle om te draaien zonder dat een test het merkt.
 - Alleen de tien testbestanden onder `tests/` dienen als orakel. De
   `examples/` en de JUnit-tests in Java draaien niet mee; een mutant die daar
   wel zou opvallen heet hier "overleefd".
-- **Ondergeneratie, gemeten.** De mutaties gaan één kant op (`+`→`-`, niet
-  andersom) en raken per regel alleen de eerste plek van elk soort. 28 van de
-  76 semantiekdragende regels leveren daardoor nul mutanten op. De score gaat
+- **Ondergeneratie, gemeten — en grotendeels weggewerkt.** Van de 74 regels
+  met `<=>` leverden er **29 nul mutanten** op zolang `-`, `/`, `&` en `|`
+  buiten het menu stonden en de argumentwisseling precies twee plaatsen eiste.
+  Na de uitbreiding zijn dat er nog **4**:
+
+  | regel | waarom niets |
+  |---|---|
+  | `collections.nl:68` | `e in l <=> E[i](e pos l = i)` — alleen een kwantor |
+  | `logic.nl:41` | `l1=f1 <=> f1=l1` — alleen `=` |
+  | `logic.nl:42` | `n1!=n2 <=> !(n1=n2)` — `!=` en `!` staan niet in het menu |
+  | `rationals.nl:45` | `r(x)=a <=> iir(x,1,a)` — het tweede argument is het getal `1`, geen variabele |
+
+  Per regel wordt nog steeds alleen de EERSTE plek van elk soort geraakt, en
+  de argumentwisseling draait alleen de eerste twee plaatsen om. De score gaat
   over de mutanten die gemaakt zijn, niet over alle denkbare.
-- De mutaties raken alleen vergelijkingen, rekentekens en argumentvolgorde.
-  Precedenties, patroondeclaraties en `@`-bindingen naar Java-klassen worden
-  niet gemuteerd.
+- De mutaties raken vergelijkingen, rekentekens, verzamelings- en logische
+  operatoren en argumentvolgorde. Precedenties, negatie (`!`, `!=`),
+  kwantoren, patroondeclaraties en `@`-bindingen naar Java-klassen worden niet
+  gemuteerd.
 - Een overlevende mutant kan equivalent zijn; dat is hier niet per geval
-  onderzocht. 59% kan dus zowel te hoog als te laag zijn.
+  onderzocht; zie §Twaalf overlevenden voor de bandbreedte die dat oplevert.
 - Drie kills zijn crashes, geen gebroken verwachtingen. De testverzameling
   merkt die mutant wel op, maar niet doordat een assertie afgaat.
 

@@ -86,9 +86,12 @@ Dat de argumenten omgedraaid mogen worden betekent dat geen test twee
 verzamelingen vergelijkt waarvan de ene werkelijk in de andere zit — of dat de
 tests alleen gelijke verzamelingen vergelijken, waar de richting niet uitmaakt.
 
-Vier van de twaalf mutanten worden door het typesysteem verworpen en tellen
-niet mee, dus over die module zegt de meting minder dan over `integers` en
-`rationals`.
+Bijgesteld na de derde meting (breder menu): `collections` heeft 26 mutanten,
+waarvan er 8 overleven en 10 door het typesysteem worden verworpen. Twee van
+de nieuwe overlevenden zijn `B-050` (`|` → `&` op regel 66 en 67); twee andere
+zijn argumentwisselingen op `intersection` en `union` en dus kandidaat voor
+equivalentie. De kern van deze bevinding — de richting van deelverzameling
+wordt niet getoetst — staat ongewijzigd.
 
 **Wat hier eerst stond, en waarom het onjuist was.** De eerste formulering zei
 dat `s1 > s2 <=> subset(s2, s1)` "zowel het omdraaien van de operator als het
@@ -100,16 +103,79 @@ een variabeledeclaratie en hadden nooit gegenereerd mogen worden.
 
 ---
 
-## B-049 — twee modules zijn wél waterdicht
+## B-049 — "waterdicht" hing af van de fijnheid van de zeef
 
-**Status: getoetst** (2026-09-22) · **herzien 2026-09-22**, en de herziening
-maakt deze bevinding STERKER
+**Status: getoetst** (2026-09-22) · **twee keer herzien op dezelfde dag**, en
+de tweede herziening keert de conclusie om
 
-`rationals` doodt 12 van de 12 mutanten en `integers` óók 12 van de 12. Dat is
-een positieve uitkomst en het is de moeite van het vastleggen waard: het laat
-zien dat de testverzameling van dit project een stdlib-module wél volledig kan
-afdekken, en dus dat de zwakte in `datetime` en `collections` geen eigenschap
-van de opzet is maar van die twee bestanden.
+**Gemeten, derde meting:** `integers` doodt 17 van de 21 mutanten, `rationals`
+19 van de 23. In beide gevallen zijn de vier overlevenden dezelfde soort:
+argumentwisselingen op `add` en `mult`. Elke andere mutatie wordt gedood —
+richting, grens, rekenteken, en in `integers` ook `|` → `&`, dat in `datetime`
+juist overal overleeft.
+
+**Duiding.** De oorspronkelijke bevinding luidde "twee modules zijn wél
+waterdicht", op 12 van de 12 en 12 van de 12. Dat is niet meer houdbaar, en de
+reden is geen nieuwe fout in de lens maar een **breder menu**: zodra
+argumentwisseling voorbij twee plaatsen kan en `-`, `/`, `&` en `|` erbij
+komen, verdubbelt het aantal vragen en vallen er in beide modules vier om.
+
+Daar zit de les. Een mutatiescore is geen eigenschap van de testverzameling
+maar van het paar (testverzameling, mutatiemenu). "Waterdicht" betekende hier
+niets anders dan *bestand tegen de vragen die ik toen stelde*. Wie een score
+overneemt zonder het menu erbij, neemt een getal over dat door de meter is
+gekozen.
+
+**Wat wél overeind blijft**, en dat is nog steeds het positieve punt: de vier
+overlevenden zijn stuk voor stuk kandidaat voor equivalentie (`a+b=c` en
+`b+a=c` hóren hetzelfde te betekenen). Zijn ze dat, dan is er in deze twee
+modules nog altijd geen enkel aantoonbaar testgat — een uitkomst die
+`datetime` en `collections` niet halen. Zijn ze het niet, dan raken ze precies
+het onderwerp van `B-047` en van de vier Java-lenzen: variabelebinding in
+samengestelde termen.
+
+**Wat hier eerst stond (eerste versie).** `integers` op 10 van de 12, met
+`a>b <=> gt(a,b)` en `a<b <=> gt(b,a)` als overlevenden, en dat "opvallend"
+genoemd — want op dezelfde regels sneuvelden wel negen andere mutanten. Dat
+ongemak was het signaal en ik heb het als merkwaardigheid opgeschreven in
+plaats van als tegenspraak onderzocht. Beide "overlevenden" laten de CLI met
+een `IllegalArgumentException` afbreken: exit 1, nul mismatches. De lens las
+alleen de tekst van de uitvoer en zag geen mismatch, dus heette dat overleven.
+
+**De les hoort bij de bevinding.** Een positieve uitkomst wordt minder
+gecontroleerd dan een negatieve. `rationals` op 12/12 nam ik aan; `integers`
+op 10/12 vond ik opvallend en liet ik staan. Geen van beide is nagerekend tot
+een audit erom vroeg — en dat de uitkomst daarna wéér kantelde, kwam doordat
+ik het instrument zelf te smal had gemaakt.
+
+---
+
+## B-050 — een onvervulbare regel valt in `datetime` niemand op
+
+**Status: getoetst** (2026-09-22, derde meting)
+
+**Gemeten:** `a<=b <=> a<b | a=b` wordt `a<=b <=> a<b & a=b`. Dat is geen
+verschuiving maar een vernietiging: iets kan niet tegelijk kleiner dán en
+gelijk áán zijn, dus `<=` wordt onvervulbaar. In `datetime` overleeft die
+mutatie **acht keer** — op alle vier de typen, voor zowel `<=` als `>=`. In
+`collections` twee keer.
+
+In `integers` en `rationals` wordt precies dezelfde mutatie op precies
+dezelfde regelvorm wél gedood.
+
+**Duiding.** Dit is scherper dan `B-046` en wijst dezelfde kant op. `B-046`
+liet zien dat de *richting* van een vergelijking niet getoetst wordt; dit laat
+zien dat `<=` en `>=` op datums, tijden en periodes helemaal geen gedrag
+hoeven te vertonen. Een regel die nooit waar kan zijn, verandert niets aan de
+uitkomst van `datetimeTest.nl`.
+
+Dat `integersTest.nl` hem wél vangt, sluit uit dat het aan de opzet van de
+taal of aan de lens ligt. Het is het testbestand.
+
+**Hoe te repareren:** dezelfde ingreep als bij `B-046`. Eén query per type die
+`<=` op twee gelijke waarden toetst (`d1 <= d1 ? [()][]`) doodt deze acht
+vermoedelijk allemaal, want op gelijke waarden is `a<b & a=b` onwaar terwijl
+`a<b | a=b` waar is.
 
 **Wat hier eerst stond, en waarom het onjuist was.** De eerste versie meldde
 `integers` op 10 van de 12, met `a>b <=> gt(a,b)` en `a<b <=> gt(b,a)` als
@@ -134,13 +200,24 @@ audit erom vroeg.
 
 De blinde vlek die in elke meting van deze werkplaats als voorbehoud stond —
 "JaCoCo ziet de `.nl`-regels niet" — is hiermee voor het eerst gemeten. Het
-antwoord is 59% en het is ongelijk verdeeld: twee modules zijn dicht, twee
+antwoord is 57% (of 64% als twaalf equivalentiekandidaten wegvallen), en het is
+ongelijk verdeeld: `integers` en `rationals` houden alles tegen behalve
+argumentwisselingen op commutatieve operaties, `datetime` en `collections`
 staan wijd open.
 
-En er is een tweede uitkomst, die niet over Nelumbo gaat maar over deze
-werkplaats: **van de vier bevindingen hierboven waren er twee fout, en beide
-fouten wezen dezelfde kant op** — ze maakten de testverzameling van het project
+En er zijn twee uitkomsten die niet over Nelumbo gaan maar over deze werkplaats.
+
+**Eén.** Van de vier oorspronkelijke bevindingen waren er twee fout, en beide
+fouten wezen dezelfde kant op — ze maakten de testverzameling van het project
 zwakker dan zij is. Een lens die scheef staat, staat niet willekeurig scheef.
+
+**Twee.** Dit bestand is op één dag drie keer herschreven: één keer omdat de
+lens verkeerd las, één keer omdat het menu te smal was, en beide keren
+kantelde er een conclusie. De duiding was telkens plausibel en telkens
+voorbarig. Wat daaruit volgt voor een bijdrage aan het project: **geen van
+deze bevindingen gaat naar buiten op grond van één meting.** De statusregel
+van `LEES-MIJ.md` — een vermoeden is niet genoeg — is hier geen formaliteit
+gebleken maar een gemeten noodzaak.
 
 En de lens bevestigt langs een vijfde, onafhankelijke weg waar het zwaartepunt
 van het project ligt: variabelebinding in samengestelde termen. Die conclusie

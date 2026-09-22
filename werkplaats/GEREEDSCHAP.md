@@ -77,17 +77,18 @@ uitkomst is nagekeken.
 | `oracle_descartes.py` | Python | pseudo-geteste methoden uit een Descartes-rapport | 8 |
 | `koppeling.py` | Python | de handmatig bijgehouden lijsten | 16 |
 | `lees_overlevenden.py` | Python | leeshulp: bron per methode met de overlevenden erbij | — |
-| `errorprone_telling.py` | Python | telt Error Prone-bevindingen uit een Gradle-log | — |
+| `errorprone_telling.py` | Python | telt Error Prone-bevindingen uit een Gradle-log | 8 |
 | `herhaalmeting.sh` | shell | de suite N keer, met de uitslagen per run | — |
 | `VormTestcode.java` | Java | invarianten over de testcode, via javac's Tree API | valstrik-bestand |
 | `OracleBuurman.java` | Java | hangt een antwoord af van zijn buren? | controle in twee richtingen |
-| `nl_mutatie.py` | Python | diepte-lens op de Nelumbo-stdlib: muteert een regel en kijkt of de testbestanden het merken | 27 |
+| `nl_mutatie.py` | Python | diepte-lens op de Nelumbo-stdlib: muteert een regel en kijkt of de testbestanden het merken | 37 |
 
 `nl_mutatie.py` is als enige eerst gebruikt en pas daarna getoetst, en dat is
-te zien: vier fouten die de score vervalsten, alle vier gevonden door ernaar te
-kijken in plaats van door een toets, de laatste twee pas door de audit van
-2026-09-22. De 27 tests pinnen ze nu stuk voor stuk vast. De volgorde was de
-fout, niet de lens.
+te zien: **zes fouten die de score vervalsten**, geen ervan gevonden door een
+toets. Drie kwamen aan het licht door ernaar te staren, drie door de audit van
+2026-09-22 — en een zevende ontstond tijdens het herstel en verried zich alleen
+doordat het cijfer te mooi was. De 37 tests pinnen ze nu stuk voor stuk vast.
+De volgorde was de fout, niet de lens.
 
 Taalkeuze volgens `philosophy.md` §native testen: Java waar de eigen parser of
 de eigen API nodig is, Python waar het om een rapport omrekenen gaat.
@@ -138,11 +139,13 @@ hier en was onwaar:**
 | `.nl`-mutatie | in het script | vervuilde controle-run, mutant zonder verschil, en per mutant een levensvatbaarheidstoets |
 | breedte, getrouwheid, fuzzing | in het init-script | ontbrekend of leeg rapport |
 | koppeling, CRAP, oracle | in het leesscript | leeg of onvindbaar rapport |
-| **vorm (Error Prone)** | **alleen in het telscript, en zwak** | log zonder `compileJava`; maar "alles stond UP-TO-DATE" is daar een `print`, geen afkeuring |
+| vorm (Error Prone) | in het init-script én in het telscript | de compilatie wordt afgedwongen; het telscript keurt af bij een log zonder `compileJava` of met een taak die UP-TO-DATE stond |
 
-Die laatste regel is een open gat: een build waarin niets gecompileerd werd
-levert nul bevindingen op, en dat leest als schone code. Het onderscheid staat
-er wel, maar als melding in een lang log in plaats van als exit-status.
+Die laatste stond hier op 2026-09-22 nog als open gat: "alles stond
+UP-TO-DATE" was er een `print` onderaan een lang log in plaats van een
+exit-status. Nu keurt het telscript zo'n log af (exit 2, met de naam van elke
+overgeslagen taak erbij) én dwingt het init-script hercompilatie af, zodat het
+geval zich niet eens voordoet. Gemeld-maar-niet-afgekeurd is geen bewaker.
 
 **Een andere testrunner kiezen helpt niet** (gemeten 2026-09-22): Spock 2.4 en
 Kotest 6.2 zijn zélf JUnit-Platform-engines. TestNG 7.12 is de enige die dat

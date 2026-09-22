@@ -117,9 +117,35 @@ MUTATIES: list[tuple[str, str, str]] = [
     (r"(?<![<>=!-])<(?![=<-])", ">", "richting < -> >"),
     (r"(?<=[\w)\s])\+(?=[\w(\s])", "-", "rekenteken + -> -"),
     (r"(?<=[\w)\s])\*(?=[\w(\s])", "/", "rekenteken * -> /"),
+    # De omgekeerde richtingen, erbij op 2026-09-22. Zonder deze leverden
+    # regels die alleen `-` of `/` dragen — `a-b=c`, `a/b=c`, `x-y=z` — geen
+    # enkele mutant op. De operand-context aan beide kanten houdt de UNAIRE
+    # min buiten schot (`b=-a`, waar `-` op een `=` volgt) en ook de
+    # implicatiepijl `->` (waar een `>` op volgt).
+    (r"(?<=[\w)\s])-(?=[\w(\s])", "+", "rekenteken - -> +"),
+    (r"(?<=[\w)\s])/(?=[\w(\s])", "*", "rekenteken / -> *"),
+    # Verzamelings- en logische operatoren, erbij op 2026-09-22. `logic.nl`
+    # had tot dan ÉÉN mutant in het hele bestand, terwijl het de kern van de
+    # taal is.
+    #   `&&`/`||` zijn doorsnede en vereniging op verzamelingen;
+    #   `&`/`|` zijn conjunctie en disjunctie.
+    # De strepen van `|a|` (kardinaliteit) zijn hier het gevaar: die lijken op
+    # een disjunctie. Gemeten 2026-09-22 staat een disjunctie in deze stdlib
+    # altijd met spaties aan BEIDE kanten (`a<b | a=b`) of met woordtekens aan
+    # beide kanten (`!p1|p2`), terwijl `|a|=b` een spatie vóór en een woord ná
+    # de eerste streep heeft, en een `=` ná de tweede. Die twee contexten
+    # scheiden het zonder uitzonderingslijst.
+    (r"&&", "||", "verzameling && -> ||"),
+    (r"\|\|", "&&", "verzameling || -> &&"),
+    (r"(?<![&])&(?![&])", "|", "logisch & -> |"),
+    (r"(?:(?<=\s)\|(?=\s)|(?<=\w)\|(?=\w))", "&", "logisch | -> &"),
 ]
 
-ARG_OMDRAAI = re.compile(r"\b([a-z]\w*)\(\s*([a-z]\w*)\s*,\s*([a-z]\w*)\s*\)")
+# Draai de eerste twee argumenten van een aanroep om, ongeacht hoeveel er
+# volgen. Tot 2026-09-22 eiste dit patroon er precies twee, waardoor elke
+# drie-plaatsige regel — `add(a,b,c)`, `datetime_add(a,x,b)`, `sort(c,le2,l)`,
+# `map(cf,lfe,l)` — ongemuteerd bleef. Dat is het leeuwendeel van de stdlib.
+ARG_OMDRAAI = re.compile(r"\b([a-z]\w*)\(\s*([a-z]\w*)\s*,\s*([a-z]\w*)\s*(?=[,)])")
 
 
 # De vijf uitslagen. GEDOOD en GEDOOD_CRASH tellen beide als gedood; ze staan
@@ -164,7 +190,14 @@ def testbestanden() -> list[Path]:
 
 
 def _regels_om_te_muteren(bron: list[str]) -> list[tuple[int, str]]:
-    """(regelnummer, tekst) van de regels die semantiek dragen.
+    """(regelnummer, tekst) van de regels die in aanmerking komen.
+
+    LET OP bij het tellen: dit is niet hetzelfde als "regels die semantiek
+    dragen". Variabeledeclaraties (`Integer a, b, c`, `Set<E> s, s1`) komen er
+    wel uit maar leveren terecht nul mutanten op. Wie de ondergeneratie wil
+    meten, telt alleen de regels met `<=>`. Gemeten 2026-09-22: 104 regels
+    komen hieruit, waarvan 28 een variabeledeclaratie zijn.
+
 
     Een declaratie (`::=`) loopt over meerdere regels: de vervolgregels eindigen
     op een komma. Die vervolgregels bevatten zelf geen `::=`, dus een filter dat
@@ -233,13 +266,16 @@ def maak_mutanten(module: str, bron: list[str] | None = None) -> list[Mutant]:
                 uit.append(Mutant(module, i, naam, regel, na))
         for m in ARG_OMDRAAI.finditer(kaal):
             if m.group(2) != m.group(3):
+                # Let op: de match eindigt NA het tweede argument, vóór de `,`
+                # of `)` die erop volgt. De staart van de regel komt er
+                # onveranderd achter, zodat een derde argument blijft staan.
                 uit.append(
                     Mutant(
                         module,
                         i,
                         "argumenten omgedraaid",
                         regel,
-                        echt[: m.start()] + f"{m.group(1)}({m.group(3)},{m.group(2)})" + echt[m.end():],
+                        echt[: m.start()] + f"{m.group(1)}({m.group(3)},{m.group(2)}" + echt[m.end():],
                     )
                 )
     return uit

@@ -57,6 +57,15 @@ def lees(pad: Path, wortel: Path) -> tuple[list[dict[str, str]], Counter[str]]:
     return bevindingen, javac
 
 
+def overgeslagen_taken(tekst: str) -> list[str]:
+    """De compileertaken die UP-TO-DATE stonden, en dus niet gecontroleerd zijn.
+
+    Error Prone haakt in op javac. Compileert Gradle niet, dan controleert het
+    niets — en een log zonder bevindingen is dan geen uitspraak over de code.
+    """
+    return sorted(set(re.findall(r"([:\w]*compile(?:Test)?Java) UP-TO-DATE", tekst)))
+
+
 def module_van(relatief: str) -> str:
     """'cli/src/test/java/…' → 'cli:test'; 'src/main/java/…' (de wortel) → '(kern):main'."""
     module = "(kern)" if relatief.startswith("src/") else relatief.split("/src/")[0]
@@ -82,6 +91,13 @@ def main(argv: list[str] | None = None) -> int:
             "Stond alles UP-TO-DATE, draai dan met --rerun-tasks."
         )
 
+    # De bewaker, hard gemaakt 2026-09-22. Dit stond hier als `print` onderaan
+    # de uitvoer, en daarmee was deze lens de enige zonder afkeuring: een taak
+    # die UP-TO-DATE stond leverde nul bevindingen op, en dat leest als schone
+    # code. Gemeld-maar-niet-afgekeurd is geen bewaker (`philosophy.md` §Een
+    # controle die overslaat, controleert niet).
+    overgeslagen = overgeslagen_taken(tekst)
+
     bevindingen, javac = lees(args.log, args.wortel.resolve())
     per_controle = Counter(b["controle"] for b in bevindingen)
     per_module: dict[str, Counter[str]] = defaultdict(Counter)
@@ -102,8 +118,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{sum(teller.values()):6d}  {module}")
     print()
     print(f"gewone javac-waarschuwingen (geen Error Prone): {sum(javac.values())}  {dict(javac)}")
-    if "UP-TO-DATE" in tekst and re.search(r"compile(Test)?Java UP-TO-DATE", tekst):
-        print("LET OP: minstens één compileertaak stond UP-TO-DATE en is dus NIET opnieuw gecontroleerd.")
+    if overgeslagen:
+        print(
+            "FOUT: deze compileertaken stonden UP-TO-DATE en zijn dus NIET door Error Prone\n"
+            "      gecontroleerd: " + ", ".join(overgeslagen) + "\n"
+            "      Nul bevindingen uit een taak die niet draaide leest als schone code.\n"
+            "      Draai opnieuw met --rerun-tasks.",
+            file=sys.stderr,
+        )
+        return 2
     return 0
 
 

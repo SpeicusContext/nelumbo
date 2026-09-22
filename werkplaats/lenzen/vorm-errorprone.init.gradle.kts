@@ -58,6 +58,15 @@ allprojects {
                 disableWarningsInGeneratedCode.set(true)
             }
             options.compilerArgs.addAll(listOf("-Xmaxwarns", "100000"))
+            // Een meetinstrument hoort te meten. Error Prone haakt in op javac,
+            // dus een taak die UP-TO-DATE staat controleert niets en levert nul
+            // bevindingen — wat leest als schone code. Bij het AANzetten van
+            // deze lens compileert Gradle toch al opnieuw (andere
+            // compiler-opties); dit kost dus alleen bij een herhaalde run, en
+            // dat is precies wanneer je een echte meting wilt.
+            //   Erbij op 2026-09-22. `errorprone_telling.py` keurt zo'n log nu
+            //   ook af; dit is de bewaker aan de bron, die daar de achtervang.
+            outputs.upToDateWhen { false }
         }
     }
 }
