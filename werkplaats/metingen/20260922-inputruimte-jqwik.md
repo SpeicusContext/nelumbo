@@ -87,3 +87,10 @@ private void checkToken(Token token, String[] lines) {
   geeft.
 - Alleen met assertions aan is de fout zichtbaar; zonder `-ea` tokeniseert
   dezelfde invoer zonder klacht.
+- **Deze meting is gedaan vóór de bewaker bestond.** Het init-script beloofde
+  er een in zijn kop, maar onderaan stond een `println`; een audit vond dat op
+  2026-09-22 en pas toen is hij gebouwd en gefalsifieerd. Voor déze uitslag
+  maakt dat niets uit — de aantallen (vier eigenschappen, 5000 gevallen, één
+  gevonden fout) zijn uit de uitvoer gelezen en niet uit een groene status
+  afgeleid. Voor een volgende run wel: die wordt afgekeurd als er nul
+  eigenschappen draaien.

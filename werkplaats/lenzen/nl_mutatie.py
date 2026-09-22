@@ -20,19 +20,58 @@ HOE, EN WAAROM DAT GEEN SPOOR ACHTERLAAT
   nul en exit 0.
 
 HET ORAKEL ZIJN HUN EIGEN TESTBESTANDEN
-  tests/*.nl dragen queries met een verwachte uitkomst. Faalt er één, dan heeft
-  de testverzameling de wijziging opgemerkt: de mutant is GEDOOD. Faalt er
-  geen, dan is de regel te veranderen zonder dat iemand het ziet.
+  tests/*.nl dragen queries met een verwachte uitkomst. Merkt de verzameling de
+  wijziging op, dan is de mutant GEDOOD; merkt zij niets, dan is de regel te
+  veranderen zonder dat iemand het ziet.
+
+WAARAAN "GEMERKT" WORDT AFGELEZEN — EN WAAROM NIET AAN DE TEKST
+  Tot 2026-09-22 keek deze lens alleen of het woord "Expected result" in de
+  uitvoer stond. Dat is fout gebleken: `integers.nl:26` laat de CLI met een
+  IllegalArgumentException afbreken, exit 1, NUL mismatches. Die mutant werd
+  als overlevende geteld terwijl de tests hem juist vellen. Drie vastgelegde
+  "overlevenden" waren er zo geen (audit 2026-09-22, nagemeten).
+  Nu beslist de EXIT-STATUS, en bij een val zonder mismatch één extra meting:
+
+    exit 0, geen mismatch ................. OVERLEEFD
+    minstens één mismatch ................. GEDOOD       (een verwachting brak)
+    exit != 0, geen mismatch .............. levensvatbaarheidstoets, zie onder
+
+  De levensvatbaarheidstoets draait dezelfde mutant nog eens, met in plaats van
+  het orakel een bron die niets doet dan de module importeren (`controlebron`).
+  Laadt de gemuteerde stdlib dan schoon, dan is de val veroorzaakt door de
+  testbestanden en is de mutant GEDOOD-CRASH. Valt hij ook zonder orakel om,
+  dan is het geen programma en telt hij niet mee: VERWORPEN.
+  Die import is geen detail. Met een LEEG bestand — de eerste poging — parseert
+  de stdlib de module lui, dus helemaal niet, en slaagt de toets altijd: de
+  hele run kwam toen op nul verworpen mutanten uit terwijl `strings.nl:20`
+  aantoonbaar een typefout geeft. Dat cijfer was te mooi, en dat was het enige
+  signaal.
+  Gemeten 2026-09-22: `integers.nl:26` laadt los schoon en crasht alleen mét de
+  testbestanden — een echte kill. `strings.nl:20` valt ook los om.
+
+VERWORPEN IS MEESTAL EEN TYPEFOUT, GEEN ONTLEEDFOUT
+  Deze bak heette tot 2026-09-22 "PARSEERT-NIET" en die naam was onjuist. De
+  melding luidt `ParseException: Node a of unexpected type {String,Variable},
+  expected List<Root> or Root`: het TYPESYSTEEM verwerpt de mutant bij het
+  laden. `a-b=c` op twee strings bestaat niet, dus er valt niets te meten.
+  Dat is de gebruikelijke omgang met mutanten die niet compileren, en het is
+  tegelijk een uitspraak over de taal: wat de typecontrole vangt, hoeven de
+  tests niet te vangen.
 
 DE MUTATIES, EN WAAROM JUIST DEZE
-  Alleen wijzigingen die de betekenis raken en die een parser nog accepteert:
-    argumenten omdraaien   gt(a,b)  -> gt(b,a)      (asymmetrie testen)
-    vergelijking spiegelen  >  <-> <,  >= <-> <=    (richting testen)
-    grens verschuiven       >  <-> >=, <  <-> <=    (randgeval testen)
-    rekenteken wisselen     +  <-> -,  *  <-> /     (operatie testen)
-  Niet gemuteerd: precedenties (#30), patroondeclaraties en @-bindingen naar
-  Java-klassen. Die breken het ontleden in plaats van de betekenis, en een
-  mutant die niet parseert meet niets.
+  Alleen wijzigingen die de betekenis raken:
+    argumenten omdraaien   gt(a,b) -> gt(b,a)   (asymmetrie testen)
+    vergelijking spiegelen  >  -> <,  <  -> >   (richting testen)
+    grens verschuiven      >= -> <=, <= -> >=   (randgeval testen)
+    rekenteken wisselen     +  -> -,  *  -> /   (operatie testen)
+  LET OP, dit is eenrichtingsverkeer en per regel eenmalig: `-` wordt niet naar
+  `+` gemuteerd en `/` niet naar `*`, en van elk soort wordt alleen de EERSTE
+  plek op een regel geraakt. Daardoor leveren regels die alleen `-` of `/`
+  dragen niets op. Dat is ondergeneratie: de score gaat over de mutanten die
+  gemaakt zijn, niet over alle denkbare.
+  Niet gemuteerd: precedenties (#30), patroondeclaraties, @-bindingen naar
+  Java-klassen, en de generieke typeargumenten in een variabeledeclaratie
+  (`Lambda1<E,Boolean> leb` — daar zijn `<` en `>` syntaxis, geen vergelijking).
 
 GEBRUIK (vanuit de wortel; vereist een gebouwd project)
   python3 werkplaats/lenzen/nl_mutatie.py                 # alle stdlib-modules
@@ -53,6 +92,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -70,12 +110,37 @@ MUTATIES: list[tuple[str, str, str]] = [
     (r"(?<![<>=!])>=(?![=>])", "<=", "grens >= -> <="),
     (r"(?<![<>=!])<=(?![=>])", ">=", "grens <= -> >="),
     (r"(?<![<>=!-])>(?![=>])", "<", "richting > -> <"),
-    (r"(?<![<>=!-])<(?![=<])", ">", "richting < -> >"),
+    # `<-` uitsluiten om dezelfde reden als `<=>` hierboven: `<->` is de
+    # bi-implicatie in logic.nl en werd zonder deze uitsluiting `>->`, wat niet
+    # ontleedt (gemeten 2026-09-22, logic.nl:33 — dezelfde fout, andere
+    # operator, en pas bij de audit gezien).
+    (r"(?<![<>=!-])<(?![=<-])", ">", "richting < -> >"),
     (r"(?<=[\w)\s])\+(?=[\w(\s])", "-", "rekenteken + -> -"),
     (r"(?<=[\w)\s])\*(?=[\w(\s])", "/", "rekenteken * -> /"),
 ]
 
 ARG_OMDRAAI = re.compile(r"\b([a-z]\w*)\(\s*([a-z]\w*)\s*,\s*([a-z]\w*)\s*\)")
+
+
+# De vijf uitslagen. GEDOOD en GEDOOD_CRASH tellen beide als gedood; ze staan
+# apart omdat het verschil ertoe doet: bij de eerste brak een VERWACHTING, bij
+# de tweede viel de machine om. Alleen de eerste is een test die zijn werk doet.
+GEDOOD = "GEDOOD"
+GEDOOD_CRASH = "GEDOOD-CRASH"
+OVERLEEFD = "OVERLEEFD"
+VERWORPEN = "VERWORPEN"
+TIMEOUT = "TIMEOUT"
+DOOD = (GEDOOD, GEDOOD_CRASH)
+BUITEN_DE_SCORE = (VERWORPEN, TIMEOUT)
+
+
+@dataclass(frozen=True)
+class Uitslag:
+    """Wat één CLI-run opleverde. `status` is de exit-status, los gemeten."""
+
+    status: int
+    mismatches: int
+    uitvoer: str
 
 
 @dataclass
@@ -85,7 +150,7 @@ class Mutant:
     soort: str
     voor: str
     na: str
-    status: str = "?"  # GEDOOD | OVERLEEFD | PARSEERT-NIET
+    status: str = "?"
 
 
 def stdlib_modules() -> list[str]:
@@ -123,17 +188,33 @@ def _regels_om_te_muteren(bron: list[str]) -> list[tuple[int, str]]:
     return uit
 
 
-# Een patroongat `<Naam>` en een letterlijke tekentekst `"<="` zijn syntaxis,
-# geen semantiek. Ze worden gemaskeerd voordat er iets gemuteerd wordt.
-GAT_OF_TEKST = re.compile(r'<[A-Za-z][\w.#]*>|<\([^)]*\)[*+?]?>|"[^"]*"')
+# Een patroongat `<Naam>`, een generiek typeargument `Lambda1<E,Boolean>` en een
+# letterlijke tekentekst `"<="` zijn syntaxis, geen semantiek. Ze worden
+# gemaskeerd voordat er iets gemuteerd wordt.
+#
+# Het generieke typeargument kwam er op 2026-09-22 bij. Een variabeledeclaratie
+# als `Lambda1<E,Boolean>   leb` draagt geen `::=` en werd daarom niet als
+# declaratie herkend; de komma hield hem bovendien buiten het patroongat-masker.
+# Gevolg: zes van de achttien `collections`-mutanten waren onzin (`Lambda1<E,
+# Boolean<`) die als "parseert niet" meetelden. Het masker eist een HOOFDLETTER
+# vooraf, zodat het een typenaam raakt en niet een vergelijking als `a<b, c>d`.
+GAT_OF_TEKST = re.compile(
+    r'\b[A-Z][\w.#]*<(?:[^<>]|<[^<>]*>)*>'  # Lambda1<E,Boolean>, ook één niveau nesting
+    r'|<[A-Za-z][\w.#]*>'                   # patroongat <Integer>
+    r'|<\([^)]*\)[*+?]?>'                   # patroongat <(...)+>
+    r'|"[^"]*"'                             # letterlijke tekst
+)
 
 
 def _maskeer(regel: str) -> str:
     return GAT_OF_TEKST.sub(lambda m: "\x00" * len(m.group(0)), regel)
 
 
-def maak_mutanten(module: str) -> list[Mutant]:
-    bron = (RES / PAKKET / module / f"{module}.nl").read_text(encoding="utf-8").splitlines()
+def maak_mutanten(module: str, bron: list[str] | None = None) -> list[Mutant]:
+    """De mutanten voor één module. `bron` overschrijft het bestand op schijf,
+    zodat de generatie te toetsen is zonder een stdlib en zonder een JVM."""
+    if bron is None:
+        bron = (RES / PAKKET / module / f"{module}.nl").read_text(encoding="utf-8").splitlines()
     uit: list[Mutant] = []
     for i, regel in _regels_om_te_muteren(bron):
         kaal = _maskeer(regel.split("//")[0])
@@ -189,8 +270,13 @@ def classpath(schaduw: Path | None) -> str:
     return ":".join(delen)
 
 
-def draai(schaduw: Path | None, bestanden: list[Path]) -> tuple[int, str]:
-    """(aantal mismatches, ruwe uitvoer). Exit-status los gemeten, niet achter een pipe."""
+def draai(schaduw: Path | None, bestanden: list[Path]) -> Uitslag | None:
+    """Eén CLI-run. None bij een overschreden deadline.
+
+    De exit-status wordt LOS gemeten — geen pipe ertussen, want een pipe
+    rapporteert het laatste commando en niet het commando dat beoordeeld wordt.
+    Tot 2026-09-22 stond die zin hier wel, maar las niemand `returncode`.
+    """
     cmd = [
         "java", "-ea", "-DPARALLEL_COLLECTIONS=false", "-cp", classpath(schaduw),
         "org.modelingvalue.nelumbo.cli.NelumboCli", "-q", *[str(b) for b in bestanden],
@@ -198,9 +284,42 @@ def draai(schaduw: Path | None, bestanden: list[Path]) -> tuple[int, str]:
     try:
         klaar = subprocess.run(cmd, capture_output=True, text=True, timeout=DEADLINE_S)
     except subprocess.TimeoutExpired:
-        return -1, "TIMEOUT"
+        return None
     uit = klaar.stdout + klaar.stderr
-    return uit.count("Expected result"), uit
+    return Uitslag(klaar.returncode, uit.count("Expected result"), uit)
+
+
+def beoordeel(uitslag: Uitslag | None, levensvatbaar: Callable[[], Uitslag | None]) -> str:
+    """Welke uitslag hoort bij deze run — de hele beslissing van deze lens.
+
+    `levensvatbaar` draait dezelfde mutant zónder orakel en wordt ALLEEN
+    aangeroepen wanneer het antwoord ervan afhangt: bij een val zonder mismatch.
+    Die luiheid is geen optimalisatie maar de meting zelf — zij scheidt "de
+    tests lieten hem omvallen" van "deze mutant is geen programma".
+    """
+    if uitslag is None:
+        return TIMEOUT
+    if uitslag.mismatches > 0:
+        return GEDOOD
+    if uitslag.status == 0:
+        return OVERLEEFD
+    los = levensvatbaar()
+    if los is None or los.status != 0:
+        return VERWORPEN
+    return GEDOOD_CRASH
+
+
+def controlebron(module: str) -> str:
+    """De bron voor de levensvatbaarheidstoets: laden en typeren, niets meer.
+
+    Zij MOET de module importeren. De stdlib laadt LUI — een bron zonder import
+    parseert de gemuteerde module helemaal niet, en dan slaagt de controle
+    altijd. Gemeten 2026-09-22 met een leeg bestand: nul verworpen mutanten
+    over de hele stdlib, terwijl `strings.nl:20` aantoonbaar een typefout geeft.
+    Een controle die altijd slaagt controleert niet
+    (meta/testing/philosophy.md in de dotfiles).
+    """
+    return f"import nelumbo.{module}\n// geen enkele query: alleen laden en typeren\n"
 
 
 def toets(mutant: Mutant, bestanden: list[Path]) -> str:
@@ -217,12 +336,18 @@ def toets(mutant: Mutant, bestanden: list[Path]) -> str:
         regels = bron.read_text(encoding="utf-8").splitlines()
         regels[mutant.regelnr - 1] = mutant.na
         (doel / f"{mutant.module}.nl").write_text("\n".join(regels) + "\n", encoding="utf-8")
-        aantal, uitvoer = draai(Path(tmp), bestanden)
-        if aantal < 0:
-            return "TIMEOUT"
-        if "ParseException" in uitvoer and aantal == 0:
-            return "PARSEERT-NIET"
-        return "GEDOOD" if aantal > 0 else "OVERLEEFD"
+
+        zonder = Path(tmp) / "zonder-orakel.nl"
+        zonder.write_text(controlebron(mutant.module), encoding="utf-8")
+        return beoordeel(draai(Path(tmp), bestanden), lambda: draai(Path(tmp), [zonder]))
+
+
+def _telling(mutanten: list[Mutant]) -> str:
+    g = sum(1 for m in mutanten if m.status in DOOD)
+    c = sum(1 for m in mutanten if m.status == GEDOOD_CRASH)
+    o = sum(1 for m in mutanten if m.status == OVERLEEFD)
+    v = sum(1 for m in mutanten if m.status in BUITEN_DE_SCORE)
+    return f"{len(mutanten):>9}{g:>8}{c:>11}{o:>11}{v:>11}"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -238,38 +363,42 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(f"FOUT: geen testbestanden onder {RES / PAKKET / 'tests'}.")
 
     # Controle-run: zonder mutant moet de verzameling schoon zijn. Is zij dat
-    # niet, dan meet elke uitslag hierna iets anders dan de mutant.
-    basis, _ = draai(None, bestanden)
-    if basis != 0:
-        print(f"FOUT: de testbestanden geven zonder mutant al {basis} mismatch(es). "
-              "Repareer eerst de opstelling; anders meet deze lens niet de mutant.", file=sys.stderr)
+    # niet, dan meet elke uitslag hierna iets anders dan de mutant. Let op de
+    # exit-status: een run die met nul mismatches omvalt is óók niet schoon.
+    basis = draai(None, bestanden)
+    if basis is None:
+        print(f"FOUT: de controle-run haalde de deadline van {DEADLINE_S}s niet.", file=sys.stderr)
         return 2
-    print(f"controle-run schoon: {len(bestanden)} testbestanden, 0 mismatches\n")
+    if basis.status != 0 or basis.mismatches != 0:
+        print(f"FOUT: de testbestanden geven zonder mutant al exit {basis.status} met "
+              f"{basis.mismatches} mismatch(es). Repareer eerst de opstelling; anders meet "
+              "deze lens niet de mutant.", file=sys.stderr)
+        return 2
+    print(f"controle-run schoon: {len(bestanden)} testbestanden, exit 0, 0 mismatches\n")
 
     modules = args.module or stdlib_modules()
     alle: list[Mutant] = []
-    print(f"{'module':<14}{'mutanten':>9}{'gedood':>8}{'overleefd':>11}{'parseert niet':>15}")
+    print(f"{'module':<14}{'mutanten':>9}{'gedood':>8}{'w.v.crash':>11}{'overleefd':>11}{'verworpen':>11}")
     for module in modules:
         mutanten = maak_mutanten(module)
         for m in mutanten:
             m.status = toets(m, bestanden)
         alle.extend(mutanten)
-        g = sum(1 for m in mutanten if m.status == "GEDOOD")
-        o = sum(1 for m in mutanten if m.status == "OVERLEEFD")
-        p = sum(1 for m in mutanten if m.status in ("PARSEERT-NIET", "TIMEOUT"))
-        print(f"{module:<14}{len(mutanten):>9}{g:>8}{o:>11}{p:>15}")
+        print(f"{module:<14}" + _telling(mutanten))
 
-    g = sum(1 for m in alle if m.status == "GEDOOD")
-    o = sum(1 for m in alle if m.status == "OVERLEEFD")
-    p = sum(1 for m in alle if m.status in ("PARSEERT-NIET", "TIMEOUT"))
-    print(f"{'TOTAAL':<14}{len(alle):>9}{g:>8}{o:>11}{p:>15}")
+    print(f"{'TOTAAL':<14}" + _telling(alle))
+    g = sum(1 for m in alle if m.status in DOOD)
+    o = sum(1 for m in alle if m.status == OVERLEEFD)
     if g + o:
         print(f"\nvan de {g + o} betekenisvolle mutanten is {100 * g / (g + o):.0f}% gedood")
+    if any(m.status == TIMEOUT for m in alle):
+        print(f"LET OP: {sum(1 for m in alle if m.status == TIMEOUT)} mutant(en) haalden de "
+              f"deadline van {DEADLINE_S}s niet en tellen nergens in mee.")
 
     if args.toon_overlevenden and o:
         print("\noverlevenden — de tests merken deze wijziging niet:")
         for m in alle:
-            if m.status == "OVERLEEFD":
+            if m.status == OVERLEEFD:
                 print(f"  {m.module}.nl:{m.regelnr}  [{m.soort}]")
                 print(f"    was: {m.voor.strip()}")
                 print(f"    nu:  {m.na.strip()}")

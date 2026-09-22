@@ -18,7 +18,9 @@
 //
 // GEBRUIK (vanuit de wortel van de repository)
 //   ./gradlew -I werkplaats/lenzen/inputruimte.init.gradle.kts :test \
-//       --tests 'werkplaats.*' --rerun-tasks
+//       --tests 'werkplaats.*'
+//   Geen --rerun-tasks nodig: dit script zet up-to-date-controle uit, zodat een
+//   tweede aanroep werkelijk meet in plaats van een groene UP-TO-DATE te melden.
 //
 // CODE VAN DERDEN, VASTGEPIND OP 1.9.3 — EN WAAROM JUIST DIE
 //   languages/java/toolchain.md in de dotfiles pint jqwik op <1.10.0, en dat
@@ -39,12 +41,23 @@
 //   engine-SPI daar overheen komt, staat in geen documentatie — alleen in een
 //   run. GEMETEN 2026-09-22: het komt er overheen; vier eigenschappen
 //   uitgevoerd, 5000 gegenereerde gevallen, en een echte fout gevonden.
-//   De bewaker onderaan dit script blijft staan: nul gedraaide eigenschappen
-//   ziet er groen uit en is geen meting.
+//   De bewaker onderaan dit script telt hoeveel eigenschappen er werkelijk
+//   uitgevoerd zijn en keurt nul af: dat ziet er groen uit en is geen meting.
+//   LET OP de ontstaansgeschiedenis, want zij is de les. Deze kop beloofde die
+//   bewaker al op 2026-09-21, terwijl er onderaan alleen een println stond. De
+//   audit van 2026-09-22 vond het gat. Een belofte in een kop is geen bewaker,
+//   en juist een lens die anderen op ongemeten groen betrapt hoort dat van
+//   zichzelf te weten. Gefalsifieerd 2026-09-22: met de jqwik-engine
+//   uitgeschakeld gaat de bewaker af.
 
 import org.gradle.api.tasks.testing.logging.TestLogEvent
+import java.util.concurrent.atomic.AtomicInteger
 
 val EIGENSCHAPPEN = "werkplaats/lenzen/eigenschappen"
+
+// Onze eigenschappen wonen alle in dit pakket; de tests van het project niet.
+// Daarmee telt de bewaker hieronder alleen wat van deze lens is.
+val EIGEN_PAKKET = "werkplaats."
 
 rootProject {
     pluginManager.withPlugin("java") {
@@ -78,8 +91,55 @@ rootProject {
             // .gitignore noemt het bestand niet. Wij laten geen sporen achter
             // in hun boom: het gaat naar build/, dat zij zelf al negeren.
             systemProperty("jqwik.database", layout.buildDirectory.file("lenzen/jqwik-database").get().asFile.path)
+
+            // DE BEWAKER: is er werkelijk gemeten?
+            //
+            // De kop van dit script belooft hem sinds 2026-09-22; tot de audit
+            // van die dag stond hier alleen een println. Dat was precies de
+            // fout die deze werkplaats bij anderen meet: een groene run die
+            // niets gedaan heeft ziet er hetzelfde uit als een groene run die
+            // alles gedaan heeft. jqwik 1.9.3 is gebouwd tegen JUnit Platform
+            // 1.13.1 terwijl het project op 6.1.3 draait; komt de engine-SPI
+            // daar ooit niet meer overheen, dan vindt Gradle nul eigenschappen
+            // en meldt het een geslaagde build.
+            val uitgevoerd = AtomicInteger()
+            val overgeslagen = AtomicInteger()
+            addTestListener(object : TestListener {
+                override fun beforeSuite(suite: TestDescriptor) {}
+                override fun beforeTest(testDescriptor: TestDescriptor) {}
+                override fun afterSuite(suite: TestDescriptor, result: TestResult) {}
+                override fun afterTest(desc: TestDescriptor, result: TestResult) {
+                    if (desc.className?.startsWith(EIGEN_PAKKET) == true) {
+                        if (result.resultType == TestResult.ResultType.SKIPPED) {
+                            overgeslagen.incrementAndGet()
+                        } else {
+                            uitgevoerd.incrementAndGet()
+                        }
+                    }
+                }
+            })
+            // Een meetinstrument hoort te meten, ook wanneer Gradle denkt dat
+            // er niets veranderd is. Zonder dit levert een tweede aanroep een
+            // UP-TO-DATE taak op: geen eigenschappen, geen bewaker, en toch
+            // groen. Dit maakt `--rerun-tasks` in de gebruiksregel overbodig.
+            outputs.upToDateWhen { false }
+
             doFirst {
                 println("input-ruimte-lens: jqwik 1.9.3, eigenschappen uit $EIGENSCHAPPEN")
+            }
+            doLast {
+                println(
+                    "input-ruimte-lens: ${uitgevoerd.get()} eigenschap(pen) uitgevoerd" +
+                    (if (overgeslagen.get() > 0) ", ${overgeslagen.get()} overgeslagen" else "")
+                )
+                if (uitgevoerd.get() == 0) {
+                    throw GradleException(
+                        "input-ruimte-lens: AFGEKEURD. Geen enkele eigenschap uit $EIGEN_PAKKET " +
+                        "is uitgevoerd. Dit is geen geslaagde run, dit is geen meting. " +
+                        "Kijk of de jqwik-engine gevonden is (zie de kop van dit script, §JUnit 6) " +
+                        "en of de --tests-filter niet alles wegfiltert."
+                    )
+                }
             }
         }
     }

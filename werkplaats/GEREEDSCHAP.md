@@ -81,7 +81,13 @@ uitkomst is nagekeken.
 | `herhaalmeting.sh` | shell | de suite N keer, met de uitslagen per run | — |
 | `VormTestcode.java` | Java | invarianten over de testcode, via javac's Tree API | valstrik-bestand |
 | `OracleBuurman.java` | Java | hangt een antwoord af van zijn buren? | controle in twee richtingen |
-| `nl_mutatie.py` | Python | diepte-lens op de Nelumbo-stdlib: muteert een regel en kijkt of de testbestanden het merken | controle-run vooraf, bewaker op no-op-mutanten |
+| `nl_mutatie.py` | Python | diepte-lens op de Nelumbo-stdlib: muteert een regel en kijkt of de testbestanden het merken | 27 |
+
+`nl_mutatie.py` is als enige eerst gebruikt en pas daarna getoetst, en dat is
+te zien: vier fouten die de score vervalsten, alle vier gevonden door ernaar te
+kijken in plaats van door een toets, de laatste twee pas door de audit van
+2026-09-22. De 27 tests pinnen ze nu stuk voor stuk vast. De volgorde was de
+fout, niet de lens.
 
 Taalkeuze volgens `philosophy.md` §native testen: Java waar de eigen parser of
 de eigen API nodig is, Python waar het om een rapport omrekenen gaat.
@@ -116,10 +122,27 @@ gefuzzd, jazzer-junit hangt aan Jupiter 5.9) pasten op een verzonnen oorzaak.
 Wat ontbrak was de controle of de vlag wél aankwam — één regel `System.getenv`
 in het fuzz-doel had het meteen laten zien.
 
-**Wat wel geldt:** elke lens hier heeft een bewaker die een lege run afkeurt,
-want een run die niets deed ziet er groen uit (`philosophy.md` §Een controle
-die overslaat, controleert niet). Die bewakers blijven, en niet omdat JUnit
-verdacht is.
+**Wat wel geldt:** een run die niets deed ziet er groen uit, dus hoort elke
+lens te melden hoevéél er gedraaid heeft en nul af te keuren (`philosophy.md`
+§Een controle die overslaat, controleert niet). Die bewakers blijven, en niet
+omdat JUnit verdacht is.
+
+**Waar ze staan — nagelopen 2026-09-22, want "elke lens heeft er een" stond
+hier en was onwaar:**
+
+| lens | bewaker | afgekeurd bij |
+|---|---|---|
+| diepte (PIT) | in het init-script | rapport ontbreekt, of mutanten zonder testuitvoeringen |
+| input-ruimte (jqwik) | in het init-script | nul eigenschappen uit `werkplaats.` uitgevoerd |
+| vorm (SpotBugs) | in het init-script | geen enkel XML-rapport |
+| `.nl`-mutatie | in het script | vervuilde controle-run, mutant zonder verschil, en per mutant een levensvatbaarheidstoets |
+| breedte, getrouwheid, fuzzing | in het init-script | ontbrekend of leeg rapport |
+| koppeling, CRAP, oracle | in het leesscript | leeg of onvindbaar rapport |
+| **vorm (Error Prone)** | **alleen in het telscript, en zwak** | log zonder `compileJava`; maar "alles stond UP-TO-DATE" is daar een `print`, geen afkeuring |
+
+Die laatste regel is een open gat: een build waarin niets gecompileerd werd
+levert nul bevindingen op, en dat leest als schone code. Het onderscheid staat
+er wel, maar als melding in een lang log in plaats van als exit-status.
 
 **Een andere testrunner kiezen helpt niet** (gemeten 2026-09-22): Spock 2.4 en
 Kotest 6.2 zijn zélf JUnit-Platform-engines. TestNG 7.12 is de enige die dat
@@ -144,9 +167,15 @@ en daartussen een oorzaak die niemand heeft nagelopen. De claim klinkt
 plausibel, is duur om te toetsen, en past op te veel waarnemingen.
 
 Het onderscheidende feit is telkens hetzelfde en kost één regel code: **draaide
-er werkelijk iets?** Niet "was de build groen". Elke lens hier heeft daarom een
-bewaker die een lege run afkeurt, en dat is ook de reden dat die bewakers
-blijven staan nu het risico niet is opgetreden.
+er werkelijk iets?** Niet "was de build groen". Daarom staan de bewakers uit de
+tabel hierboven er, en daarom blijven ze staan nu het risico niet is opgetreden.
+
+**En de werkplaats liep er zelf in.** De kop van `inputruimte.init.gradle.kts`
+beloofde zo'n bewaker vanaf 2026-09-21; onderaan stond een `println`. Een audit
+vond dat op 2026-09-22, en pas toen is hij gebouwd en gefalsifieerd (een run
+die alleen projecttests draait wordt nu afgekeurd in plaats van groen gemeld).
+Dat is dezelfde fout als de drie in de tabel, op de plek waar hij het meest
+kost: in het instrument dat hem bij anderen meet.
 
 **Jazzer ligt wel stil** (gemeten 2026-09-22): laatste release 0.30.0 van
 2026-02-24, laatste commit 2026-03-05, nul commits in de laatste 90 dagen, en
