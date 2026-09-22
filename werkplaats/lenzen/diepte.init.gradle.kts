@@ -22,13 +22,17 @@
 //   Dit is code die in de build meedraait. De versies staan hier vast zodat
 //   een run van morgen dezelfde code gebruikt als die van vandaag.
 //
-// BEKEND RISICO: JUNIT 6
+// JUNIT 6: RISICO ONDERZOCHT, NIET OPGETREDEN
 //   Het project draait op JUnit 6.1.3; pitest-junit5-plugin 1.2.3 is van mei
-//   2025, van vóór JUnit 6. pitest/pitest-junit5-plugin#113 (open, onbevestigd)
-//   meldt dat PIT dan de tests wel vindt maar er geen uitvoert: 0 tests, 0
-//   gedood. Dat ziet eruit als een vernietigend oordeel over de tests en is in
-//   werkelijkheid "er is niets gemeten". De bewaker onderaan dit script keurt
-//   zo'n run daarom AF in plaats van hem te rapporteren.
+//   2025, van vóór JUnit 6. pitest/pitest-junit5-plugin#113 (open) meldt dat
+//   PIT dan de tests wel vindt maar er geen uitvoert: 0 tests, 0 gedood.
+//   GEMETEN 2026-09-21, in deze samenstelling (gradle-pitest 1.19.0, pitest
+//   1.30.0, junit5-plugin 1.2.3, JUnit 6.1.3): het treedt NIET op. De run over
+//   de kern deed 74.428 testuitvoeringen. Dat weerlegt #113 niet voor elke
+//   opstelling — de melder gebruikte andere versies — maar wel voor deze.
+//   De bewaker onderaan dit script blijft staan, want een run met nul
+//   testuitvoeringen ziet eruit als een vernietigend oordeel over de tests en
+//   is in werkelijkheid "er is niets gemeten".
 //
 // WAT ER BEWUST BUITEN BLIJFT
 //   KnownBugsTest en SudokuExamplesTest. De eerste faalt met opzet (elke test

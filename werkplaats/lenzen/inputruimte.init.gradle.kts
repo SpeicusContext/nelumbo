@@ -33,12 +33,13 @@
 //   agent testuitvoer leest, saboteert dat de lens zelf. 1.9.3 is de laatste
 //   versie zonder die clausule.
 //
-// BEKEND RISICO: JUNIT 6
+// JUNIT 6: RISICO ONDERZOCHT, NIET OPGETREDEN
 //   jqwik 1.9.3 is gebouwd tegen JUnit Platform 1.13.1; het project draait op
 //   JUnit 6.1.3 (de hernummering waarin platform 1.x -> 6.x ging). Of de
-//   engine-SPI daar overheen komt, is niet uit de documentatie te halen —
-//   alleen uit een run. De bewaker onderaan dit script keurt een run af
-//   waarin geen enkele eigenschap gedraaid heeft: nul gedraaide eigenschappen
+//   engine-SPI daar overheen komt, staat in geen documentatie — alleen in een
+//   run. GEMETEN 2026-09-22: het komt er overheen; vier eigenschappen
+//   uitgevoerd, 5000 gegenereerde gevallen, en een echte fout gevonden.
+//   De bewaker onderaan dit script blijft staan: nul gedraaide eigenschappen
 //   ziet er groen uit en is geen meting.
 
 import org.gradle.api.tasks.testing.logging.TestLogEvent

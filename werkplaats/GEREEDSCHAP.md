@@ -126,6 +126,27 @@ niet is, en die kost PIT, jqwik en Jazzer tegelijk. Dat staat ook zo in
 `languages/java/toolchain.md` van de dotfiles: "Wie een andere runner kiest,
 verliest drie lenzen tegelijk."
 
+### "JUnit 6 breekt X" is een claim die je moet toetsen, niet overnemen
+
+Drie keer is die claim deze week langsgekomen, en drie keer hield hij geen
+stand:
+
+| claim | herkomst | uitkomst |
+|---|---|---|
+| PIT draait 0 tests onder JUnit Platform 6 | pitest/pitest-junit5-plugin#113, één account, door de maintainer om verificatie gevraagd en niet gekregen | in onze samenstelling niet opgetreden: 74.428 testuitvoeringen (2026-09-21) |
+| idem, met een PR erbij | pitest/pitest-junit5-plugin#114, hetzelfde account; de maintainer vermoedde LLM-werk zonder menselijke controle en sloot hem | ongetoetst gebleven |
+| `jazzer-junit` fuzzt niet onder JUnit 6 | **deze werkplaats**, 2026-09-22 | onjuist; het was een verkeerde waarde in `JAZZER_FUZZ` |
+
+De vorm is steeds dezelfde: een echte versie-discrepantie (het gereedschap is
+tegen een oudere JUnit gebouwd) plus een echte waarneming (er draaide niets),
+en daartussen een oorzaak die niemand heeft nagelopen. De claim klinkt
+plausibel, is duur om te toetsen, en past op te veel waarnemingen.
+
+Het onderscheidende feit is telkens hetzelfde en kost één regel code: **draaide
+er werkelijk iets?** Niet "was de build groen". Elke lens hier heeft daarom een
+bewaker die een lege run afkeurt, en dat is ook de reden dat die bewakers
+blijven staan nu het risico niet is opgetreden.
+
 **Jazzer ligt wel stil** (gemeten 2026-09-22): laatste release 0.30.0 van
 2026-02-24, laatste commit 2026-03-05, nul commits in de laatste 90 dagen, en
 acht open PR's van buitenstaanders waarvan de oudste van maart. Geen enkel
