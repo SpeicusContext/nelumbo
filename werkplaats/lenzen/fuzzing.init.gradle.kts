@@ -13,17 +13,19 @@
 //   Ze mengen niet in één proces: Jazzer instrumenteert bytecode. Draai deze
 //   lens niet tegelijk met de diepte-lens (PIT doet hetzelfde).
 //
-// WAAROM NIET VIA @FuzzTest EN JUNIT — GEMETEN 2026-09-22
-//   jazzer-junit 0.30.0 heeft een JUnit-integratie, en die is hier GEPROBEERD
-//   en verworpen. Met `JAZZER_FUZZ` gezet draaide de build groen in 1,5 seconde
-//   met twee "tests", beide op lege invoer: de afspeelmodus, niet fuzzen. Er
-//   kwam geen melding dat er niet gefuzzt werd. jazzer-junit 0.30.0 is gebouwd
-//   tegen JUnit Jupiter 5.9 en het project draait op 6.1.3 — dezelfde
-//   versievraag als bij PIT en jqwik, maar hier faalt hij STIL.
-//   Een lens die zwijgend niets doet is erger dan geen lens: hij geeft groen
-//   (philosophy.md §Een controle die overslaat, controleert niet). Daarom de
-//   driver rechtstreeks, met een bewaker die een run zonder uitgevoerde
-//   gevallen afkeurt.
+// WAAROM DE EIGEN DRIVER EN NIET @FuzzTest
+//   jazzer-junit 0.30.0 heeft een JUnit-integratie en die WERKT hier
+//   (gemeten 2026-09-22, met JAZZER_FUZZ=1: het fuzzt en vindt dezelfde fout).
+//   RECHTZETTING: een eerdere versie van deze kop beweerde dat zij op JUnit 6
+//   stil niets deed. Dat was onjuist; de fout was een verkeerde waarde in
+//   JAZZER_FUZZ (een tijdsduur waar een ja/nee-waarde hoort). Zie
+//   werkplaats/GEREEDSCHAP.md §Alles wat in JUnit haakt.
+//   De eigen driver blijft de keuze, om twee redenen die wél gemeten zijn:
+//   (1) de looptijd is per aanroep te sturen zonder de testcode te wijzigen,
+//       en het doel hoeft geen JUnit-klasse te zijn;
+//   (2) de lens raakt de testtaak van het project niet en zet Jazzer niet op
+//       hun test-classpath.
+//   Wie de JUnit-weg wil: JAZZER_FUZZ=1 en @FuzzTest(maxDuration = "..").
 //
 // GEBRUIK (vanuit de wortel van de repository)
 //   ./gradlew -I werkplaats/lenzen/fuzzing.init.gradle.kts lensFuzz

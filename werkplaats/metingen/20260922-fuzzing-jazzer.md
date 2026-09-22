@@ -8,7 +8,7 @@ Dit bestand legt vast wat gemeten is, zonder duiding.
 |---|---|
 | Datum | 2026-09-22 |
 | Commando | `./gradlew -I werkplaats/lenzen/fuzzing.init.gradle.kts lensFuzz -PlensFuzzDuur=45` |
-| Instrument | Jazzer 0.30.0, via zijn eigen driver (`com.code_intelligence.jazzer.Jazzer`), niet via JUnit |
+| Instrument | Jazzer 0.30.0, via zijn eigen driver (`com.code_intelligence.jazzer.Jazzer`); de JUnit-weg werkt ook, zie hieronder |
 | Doel | `werkplaats/lenzen/fuzzdoelen/TokenizerDoel.java` |
 | Vlaggen | `-ea`, `--instrumentation_includes=org.modelingvalue.nelumbo.**` |
 | Code | `develop` `34b11881`; build-scripts van het project ongewijzigd |
@@ -19,23 +19,29 @@ Dit bestand legt vast wat gemeten is, zonder duiding.
 vijf platformen; `libjazzer_driver.so` voor linux/aarch64 zit erbij (1,7 MB,
 gemeten in de jar). Dat was de open vraag.
 
-**Via JUnit: nee, en het meldt dat niet.** De integratie `jazzer-junit` is
-geprobeerd en verworpen:
+**Via JUnit: ook ja** — na een rechtzetting.
 
-| poging | uitkomst |
-|---|---|
-| `@FuzzTest` zonder `JAZZER_FUZZ` | 2 tests, beide op lege invoer, 1,9 s, groen |
-| idem met `JAZZER_FUZZ=60s` als systeemeigenschap én omgevingsvariabele op de taak | 2 tests, lege invoer, 1,5 s, groen |
-| idem met `JAZZER_FUZZ=60s` op de Gradle-aanroep zelf | 2 tests, lege invoer, 1,6 s, groen |
+| poging | `JAZZER_FUZZ` | uitkomst |
+|---|---|---|
+| 1 | niet gezet | 2 tests op lege invoer, 1,9 s, groen |
+| 2 | `60s` als systeemeigenschap én omgevingsvariabele op de taak | 2 tests op lege invoer, 1,5 s, groen |
+| 3 | `60s` op de Gradle-aanroep zelf | 2 tests op lege invoer, 1,6 s, groen |
+| 4 | **`1`** | de test `Fuzzing...` draait en **vindt de crash** |
 
-In alle drie de gevallen draaide de **afspeelmodus** (het opgeslagen corpus
-naspelen) in plaats van fuzzen, zonder melding dat er niet gefuzzd werd.
-`jazzer-junit` 0.30.0 hangt aan `junit-jupiter-api` 5.9.0 en
-`junit-platform-commons` 1.9.0; het project draait op JUnit 6.1.3. Dezelfde
-versievraag als bij PIT en jqwik, maar hier zonder klacht.
+De eerste drie zijn juist gedrag en geen fout: `JAZZER_FUZZ` verwacht een
+ja/nee-waarde (`true`, `1`, `yes` — nagekeken in de bytecode van
+`Utils.permissivelyParseBoolean`). De waarde `60s` leest Jazzer als "nee",
+waarna het het corpus afspeelt in plaats van te fuzzen. In poging 4 is met een
+`System.getenv` in het fuzz-doel bevestigd dat de vlag aankwam
+(`PROEF: JAZZER_FUZZ env=1`).
 
-Daarom draait de lens Jazzers eigen driver, met een bewaker die een run afkeurt
-waarin noch een eindstatistiek noch een crash in de uitvoer staat.
+**Wat hier eerst stond, en waarom dat fout was.** De eerste versie van dit
+bestand concludeerde uit de pogingen 1–3 dat `jazzer-junit` op JUnit 6.1.3
+stil niets doet, en noemde als oorzaak dat het tegen Jupiter 5.9 gebouwd is.
+Die binding is echt, maar zij verklaarde niets: de oorzaak was de waarde die
+ik meegaf. Drie gemeten feiten pasten op een verzonnen oorzaak, en de
+controle die het meteen had laten zien — draait de vlag wel door tot in de
+test-JVM — was niet gedaan.
 
 ## Uitkomst
 

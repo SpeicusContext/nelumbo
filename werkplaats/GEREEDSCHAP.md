@@ -85,15 +85,12 @@ uitkomst is nagekeken.
 Taalkeuze volgens `philosophy.md` §native testen: Java waar de eigen parser of
 de eigen API nodig is, Python waar het om een rapport omrekenen gaat.
 
-## Alles wat in JUnit haakt, hangt aan de hernummering
+## Alles wat in JUnit haakt, hangt aan het platform
 
-Gemeten 2026-09-22, en dit is een eigenschap van het Java-testlandschap van dit
-moment, niet van dit project.
-
-JUnit bestond uit twee delen met eigen nummers: het deel waarin je tests
-schrijft (5.x) en de motor die ze uitvoert, het *platform* (1.x). In JUnit 6
-zijn die gelijkgetrokken: het platform sprong van 1.13 naar 6.0. Een grote
-sprong in het nummer, niet per se in de code.
+JUnit bestaat uit twee delen: het deel waarin je tests schrijft en de motor die
+ze uitvoert, het *platform*. Die hadden eigen nummers (5.x en 1.x); in JUnit 6
+zijn ze gelijkgetrokken en sprong het platform van 1.13 naar 6.0. JUnit 6.0.0
+kwam uit op 2025-09-30.
 
 Elk meetinstrument hier haakt in dat platform en is gebouwd tegen de oude
 nummering. Nelumbo draait op JUnit 6.1.3, en daar meten wij tegen — een lens
@@ -101,24 +98,39 @@ die het project in een andere opstelling draait, meet het project niet.
 
 | instrument | gebouwd tegen | op 6.1.3 |
 |---|---|---|
-| PIT (`pitest-junit5-plugin` 1.2.3) | platform 1.x | werkt |
-| jqwik 1.9.3 | platform 1.13.1 | werkt |
-| `jazzer-junit` 0.30.0 | Jupiter 5.9 / platform 1.9 | **doet stil niets** |
+| PIT (`pitest-junit5-plugin` 1.2.3) | platform 1.x | werkt (gemeten) |
+| jqwik 1.9.3 | platform 1.13.1 | werkt (gemeten) |
+| `jazzer-junit` 0.30.0 | Jupiter 5.9 / platform 1.9 | werkt (gemeten) |
 
-Die laatste is de gevaarlijke: groen in anderhalve seconde, geen melding dat er
-niet gefuzzd werd. Jazzer heeft JUnit echter niet nodig — het heeft een eigen
-driver, en die werkt wel. De fuzz-lens gebruikt daarom die driver.
+**Een rechtzetting, 2026-09-22.** In de eerste versie van dit bestand stond dat
+`jazzer-junit` op JUnit 6 stil niets deed. Dat was onjuist en de fout was de
+mijne: `JAZZER_FUZZ` verwacht een ja/nee-waarde (`true`, `1`, `yes`) en ik gaf
+er een tijdsduur (`60s`) in. Jazzer las dat als "nee" en speelde het corpus af
+in plaats van te fuzzen — precies wat het hoort te doen. Met `JAZZER_FUZZ=1`
+fuzzt de integratie en vindt hij dezelfde fout als de eigen driver.
 
-**Voorspelling, en dus een controlepunt:** elk volgend gereedschap dat zich in
-JUnit haakt, moet op ditzelfde punt gecontroleerd worden — en de controle is
-niet "draait het groen" maar "heeft het werkelijk iets gedaan". Elke lens hier
-heeft daarom een bewaker die een lege run afkeurt.
+De les is niet "versies zijn lastig" maar: **een waarneming is nog geen
+verklaring.** Drie gemeten feiten (de build was groen in 1,5 s, er werd niet
+gefuzzd, jazzer-junit hangt aan Jupiter 5.9) pasten op een verzonnen oorzaak.
+Wat ontbrak was de controle of de vlag wél aankwam — één regel `System.getenv`
+in het fuzz-doel had het meteen laten zien.
+
+**Wat wel geldt:** elke lens hier heeft een bewaker die een lege run afkeurt,
+want een run die niets deed ziet er groen uit (`philosophy.md` §Een controle
+die overslaat, controleert niet). Die bewakers blijven, en niet omdat JUnit
+verdacht is.
 
 **Een andere testrunner kiezen helpt niet** (gemeten 2026-09-22): Spock 2.4 en
-Kotest 6.2 zijn zélf JUnit-Platform-engines en hangen dus aan dezelfde
-nummering. TestNG 7.12 is de enige die dat niet doet, en die kost PIT, jqwik en
-Jazzer tegelijk. Dat staat ook zo in `languages/java/toolchain.md` van de
-dotfiles: "Wie een andere runner kiest, verliest drie lenzen tegelijk."
+Kotest 6.2 zijn zélf JUnit-Platform-engines. TestNG 7.12 is de enige die dat
+niet is, en die kost PIT, jqwik en Jazzer tegelijk. Dat staat ook zo in
+`languages/java/toolchain.md` van de dotfiles: "Wie een andere runner kiest,
+verliest drie lenzen tegelijk."
+
+**Jazzer ligt wel stil** (gemeten 2026-09-22): laatste release 0.30.0 van
+2026-02-24, laatste commit 2026-03-05, nul commits in de laatste 90 dagen, en
+acht open PR's van buitenstaanders waarvan de oudste van maart. Geen enkel
+issue of PR over JUnit 6 — wat achteraf klopt, want er is niets stuk. Voor de
+werkplaats betekent dit: wat hier vastgepind staat, blijft voorlopig staan.
 
 ## De vlaggen die de uitkomst bepalen
 
