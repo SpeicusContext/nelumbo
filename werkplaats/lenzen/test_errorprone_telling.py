@@ -15,6 +15,8 @@ DRAAIEN
 
 from __future__ import annotations
 
+import contextlib
+import io
 import sys
 import tempfile
 import unittest
@@ -56,16 +58,22 @@ class UitgangTest(unittest.TestCase):
     """De bewaker moet zich in de EXIT-STATUS uiten, niet alleen in de uitvoer."""
 
     def _draai(self, log: str) -> int:
+        # De uitvoer wordt afgevangen: een bewust uitgelokte "FOUT" hoort niet
+        # als schrikregel in het log van een groene run te staan.
+        self.uitvoer = io.StringIO()
         with tempfile.TemporaryDirectory() as map_:
             pad = Path(map_) / "errorprone.log"
             pad.write_text(log, encoding="utf-8")
-            return et.main([str(pad)])
+            with contextlib.redirect_stdout(self.uitvoer), contextlib.redirect_stderr(self.uitvoer):
+                return et.main([str(pad)])
 
     def test_een_schoon_log_slaagt(self) -> None:
         self.assertEqual(self._draai(GEDRAAID), 0)
 
     def test_een_overgeslagen_taak_wordt_afgekeurd(self) -> None:
         self.assertEqual(self._draai("> Task :compileJava UP-TO-DATE\n"), 2)
+        # De melding moet de overgeslagen taak noemen, niet alleen afkeuren.
+        self.assertIn(":compileJava", self.uitvoer.getvalue())
 
     def test_een_log_zonder_compilatie_wordt_afgekeurd(self) -> None:
         with self.assertRaises(SystemExit):
