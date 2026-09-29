@@ -1,0 +1,90 @@
+# werkplaats.yml — de poort van de werkplaats op de eigen Forgejo
+#
+# Waarom dit bestaat: zonder .forgejo/workflows/ leest Forgejo de workflow van
+# het project (.github/workflows/build.yaml, runs-on: ubuntu-latest). Daarvoor
+# is hier geen runner, dus elke run bleef wachten en werd geannuleerd.
+# Plan en meting: werkplaats/plannen/20260929-001-eigen-ci-voor-de-werkplaats.md.
+#
+# Dit bestand leeft alleen op branches onder aiworkbench/; het gaat nooit naar
+# het project (werkplaats/LEES-MIJ.md).
+#
+# Wat het toetst (fase 1): de eigen tests van de lenzen, alleen de
+# standaardbibliotheek van Python. De Gradle-lenzen draaien hier nog niet: de
+# klus-VM heeft geen internet en er is nog geen dependency-proxy (fase 2).
+#
+# Geen `uses:`: de klus-VM bereikt alleen de forge. Zelfde opzet als
+# .forgejo/workflows/poort.yml in de dotfiles.
+
+name: werkplaats
+on:
+  push:
+    branches: ['aiworkbench/**']
+
+# Een nieuwe push breekt een lopende run niet af (Forgejo doet dat standaard
+# bij push-events zonder concurrency-instelling).
+concurrency:
+  cancel-in-progress: false
+
+jobs:
+  lenzen:
+    runs-on: microvm
+    timeout-minutes: 15
+    env:
+      GIT_TERMINAL_PROMPT: "0"
+      FORGE: ${{ github.server_url }}
+      REPO: ${{ github.repository }}
+      SHA: ${{ github.sha }}
+      TOKEN: ${{ github.token }}
+    steps:
+      - name: Klopt de klok van deze runner
+        run: |
+          set -eu
+          FORGE="${FORGE_VIA:-$FORGE}"
+          daar_http=$(curl -sSI --max-time 20 "$FORGE/api/v1/version" | tr -d '\r' \
+                      | sed -n 's/^[Dd]ate: //p' | head -1)
+          if [ -z "$daar_http" ]; then
+            echo "GEEN Date-header van $FORGE: deze klus hoort de forge te bereiken." >&2
+            exit 1
+          fi
+          hier=$(date -u +%s); daar=$(date -u -d "$daar_http" +%s)
+          verschil=$(( hier > daar ? hier - daar : daar - hier ))
+          echo "klokverschil met de forge: $verschil s"
+          if [ "$verschil" -gt 120 ]; then
+            echo "GEBLOKKEERD: klok wijkt $verschil s af; herstart de dienst van ci." >&2
+            exit 1
+          fi
+      - name: Haal deze commit op
+        run: |
+          set -eu
+          FORGE="${FORGE_VIA:-$FORGE}"
+          host=$(printf '%s' "$FORGE" | sed 's|^https\?://||')
+          printf 'https://x-access-token:%s@%s\n' "$TOKEN" "$host" > "$HOME/.git-credentials"
+          chmod 600 "$HOME/.git-credentials"
+          git config --global credential.helper store
+          git init --quiet boom
+          cd boom
+          git remote add forgejo "$FORGE/$REPO.git"
+          # Alleen deze ene commit: de geschiedenis van het project is groot
+          # en de lenstests hebben haar niet nodig.
+          git fetch --quiet --depth 1 forgejo "$SHA"
+          git checkout --quiet --detach FETCH_HEAD
+          printf 'commit: %s\n' "$(git rev-parse --short HEAD)"
+      - name: Draai de tests van de lenzen
+        run: |
+          set -u
+          log=$(mktemp)
+          cd boom
+          python3 --version
+          # Exit-status en telling apart vastleggen: een groene run met nul
+          # tests is geen meting (GEREEDSCHAP.md, "draaide er werkelijk iets").
+          python3 -m unittest discover -s werkplaats/lenzen -p 'test_*.py' \
+              > "$log" 2>&1
+          rc=$?
+          cat "$log"
+          aantal=$(sed -n 's/^Ran \([0-9][0-9]*\) tests\{0,1\} .*/\1/p' "$log" | tail -1)
+          echo "exit=$rc tests=${aantal:-geen telling}"
+          if [ -z "$aantal" ] || [ "$aantal" -eq 0 ]; then
+            echo "AFGEKEURD: geen tests gedraaid; dat is niet gemeten, niet geslaagd." >&2
+            exit 2
+          fi
+          exit "$rc"
