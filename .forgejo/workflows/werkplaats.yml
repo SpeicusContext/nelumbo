@@ -83,6 +83,17 @@ jobs:
           cat "$log"
           aantal=$(sed -n 's/^Ran \([0-9][0-9]*\) tests\{0,1\} .*/\1/p' "$log" | tail -1)
           echo "exit=$rc tests=${aantal:-geen telling}"
+          # De telling als commit-status, zodat "draaide er iets" via de API
+          # te lezen is; joblogs zijn dat niet (Forgejo 16). Meldend, niet
+          # falend: een mislukte status zegt niets over de tests zelf.
+          [ "$rc" -eq 0 ] && staat=success || staat=failure
+          printf '{"state":"%s","context":"werkplaats/tellingen","description":"%s tests, exit %s"}' \
+              "$staat" "${aantal:-0}" "$rc" > "$log.json"
+          http=$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
+              -H "Authorization: token $TOKEN" -H 'Content-Type: application/json' \
+              --data @"$log.json" "${FORGE_VIA:-$FORGE}/api/v1/repos/$REPO/statuses/$SHA" || echo 000)
+          echo "commit-status werkplaats/tellingen: http=$http"
+          [ "$http" = 201 ] || echo "WAARSCHUWING: telling niet als commit-status geschreven (http=$http)." >&2
           if [ -z "$aantal" ] || [ "$aantal" -eq 0 ]; then
             echo "AFGEKEURD: geen tests gedraaid; dat is niet gemeten, niet geslaagd." >&2
             exit 2
