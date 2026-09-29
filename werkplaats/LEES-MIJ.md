@@ -93,3 +93,25 @@ waarin zo'n bestand meedraait.
 ## Metingen
 
 `werkplaats/metingen/` bevat wat gemeten is, per datum, zonder duiding.
+
+## Bevindingen
+
+`werkplaats/bevindingen/` bevat de duiding: wat iemand in de code of in een
+meting meent te zien, met per bevinding een status (vermoeden, getoetst,
+weerlegd, voorgelegd). Op een meting kun je bouwen; een bevinding toets je
+eerst. Zie `werkplaats/bevindingen/LEES-MIJ.md`.
+
+## Gereedschap
+
+`werkplaats/GEREEDSCHAP.md` zegt waarmee er gemeten wordt, met welke versies,
+en vooral onder welke **vlaggen** — `-ea`, `PARALLEL_COLLECTIONS`,
+`RANDOM_NELUMBO`, en welke tests meedraaiden. Drie keer bleek een uitkomst
+niet van de code af te hangen maar van een instelling; een meting zonder haar
+vlaggen is daarom geen meting. Lees dat bestand voordat je een meting
+gebruikt.
+
+## Lenzen
+
+`werkplaats/lenzen/` bevat de meetinstrumenten. Elk init-script legt zich met
+`./gradlew -I <script>` van buitenaf over de build van het project; de kop van
+elk script zegt wat het meet, hoe je het draait en wat het niet zegt.

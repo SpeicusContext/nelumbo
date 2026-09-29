@@ -1,0 +1,54 @@
+# koppeling.toml — wat in Nelumbo met de hand in de pas gehouden wordt, en welke
+# leemtes daarin bewust zijn.
+#
+# Leest: werkplaats/lenzen/koppeling.py
+#
+# WAAROM EEN DECLARATIE
+#   Of een voorbeeld dat in geen enkele test draait een vergissing is of een
+#   keuze, valt uit geen enkel kenmerk van de code af te leiden. Dat is een
+#   uitspraak, geen feit (meta/declaratie-discipline.md in de dotfiles). Dus
+#   staat het hier, met de bron erbij, en leest de controle het. Een
+#   gedeclareerde leemte is conform; een ongedeclareerde is een bevinding.
+#
+# WIE HIER IETS IN ZET
+#   Dit bestand doet uitspraken over ANDERMANS project. Een uitzondering hoort
+#   hier alleen te staan als het project hem zelf ergens uitspreekt; de bron
+#   staat erbij. Iets dat wij alleen vermoeden hoort hier NIET, maar in
+#   werkplaats/bevindingen/ — anders maakt de declaratie de controle groen op
+#   grond van onze eigen aanname.
+
+[bronnen]
+resources      = "src/main/resources/org/modelingvalue/nelumbo"
+testklassen    = "src/test/java/org/modelingvalue/nelumbo/test"
+catalogus      = "mcp/src/main/java/org/modelingvalue/nelumbo/mcp/ExampleCatalog.java"
+stdlib_docs    = "docs/reference/stdlib"
+
+# --- Voorbeelden die bewust in geen enkele test draaien -----------------------
+[[niet_getest]]
+bestanden = ["sudoku-9x9.nl", "sudoku-9x9-smart.nl", "sudoku-4x4.nl", "sudoku-4x4-smart.nl"]
+reden     = "bewust niet geregistreerd; alleen via de CLI met -DPARALLEL_COLLECTIONS=false. SudokuExamplesTest verwijst er wel naar maar elke methode staat op @Disabled."
+bron      = "CLAUDE.md van het project, §Testing: 'NONE is registered in ExampleCatalog/ExamplesTest'"
+
+[[niet_getest]]
+bestanden = ["sudoku-4x4-csp.nl"]
+reden     = "alleen via de CLI; volgens de eigen kop bovendien geblokkeerd op een engine-fout. Let op: de CLAUDE.md van het project noemt vier sudoku-voorbeelden, dit is de vijfde."
+bron      = "de kop van het bestand zelf: 'CLI-only. Run with: java -DPARALLEL_COLLECTIONS=false …' en 'STATUS (2026-09-11): BLOCKED'"
+
+[[niet_getest]]
+bestanden = [
+    "evenAssignment.nl", "familyAssignment.nl", "maxAssignment.nl", "maxFibAssignment.nl",
+    "powerAssignment.nl", "ternaryAssignment.nl", "transformationAssignment.nl",
+]
+reden     = "oefensjablonen: de verwachtingen staan erin, de regels zijn weggelaten voor de student. Ze falen dus met opzet (gemeten 2026-09-22 met de CLI: alle zeven exit 1, elke mislukte verwachting 'found [..][..]')."
+bron      = "ExampleCatalog.java regel 58-64: 'exercise template for … rules left for the student'"
+
+# --- Voorbeelden die bewust niet in de MCP-catalogus staan --------------------
+[[niet_in_catalogus]]
+bestanden = ["sudoku-9x9.nl", "sudoku-9x9-smart.nl", "sudoku-4x4.nl", "sudoku-4x4-smart.nl"]
+reden     = "bewust niet geregistreerd"
+bron      = "CLAUDE.md van het project, §Testing"
+
+[[niet_in_catalogus]]
+bestanden = ["sudoku-4x4-csp.nl"]
+reden     = "alleen via de CLI, en geblokkeerd"
+bron      = "de kop van het bestand zelf"
