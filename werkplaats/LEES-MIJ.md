@@ -101,6 +101,12 @@ meting meent te zien, met per bevinding een status (vermoeden, getoetst,
 weerlegd, voorgelegd). Op een meting kun je bouwen; een bevinding toets je
 eerst. Zie `werkplaats/bevindingen/LEES-MIJ.md`.
 
+## Onderzoek en plannen
+
+`werkplaats/onderzoek/` bevat onderzoek met externe bronnen (methodologie-blok,
+bronmarkers), `werkplaats/plannen/` de plannen voor de werkplaats zelf. Een
+onderzoeksrapport is geen meting: de markers per claim zeggen wat gecontroleerd is.
+
 ## Gereedschap
 
 `werkplaats/GEREEDSCHAP.md` zegt waarmee er gemeten wordt, met welke versies,
