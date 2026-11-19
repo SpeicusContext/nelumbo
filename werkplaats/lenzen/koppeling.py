@@ -45,6 +45,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 _AANROEP = re.compile(r'\b(exampleResource|testResource|bugResource)\(\s*"([^"]+)"\s*\)')
+_EVAL_NAAM = re.compile(r'\bString\s+name\s*=\s*"([^"]+\.nl)"')
+_EVAL_SOORT = re.compile(r'NelumboConstants\.NELUMBO_(TESTS|BUGS)\s*\+\s*name')
 _CATALOGUS = re.compile(r'"examples/([^"]+\.nl)"')
 _METHODE = re.compile(r"\b(?:public|protected|private)?\s*void\s+\w+\s*\(")
 _SOORT_MAP = {"exampleResource": "examples", "testResource": "tests", "bugResource": "bugs"}
@@ -103,6 +105,14 @@ def verwijzingen_in(pad: Path) -> list[Verwijzing]:
         uit.append(
             Verwijzing(_SOORT_MAP[m.group(1)], m.group(2), pad.stem, tekst.count("\n", 0, m.start()) + 1, uitgeschakeld)
         )
+    # Methodes die een resource via `String name = "x.nl"` en NelumboEvaluator
+    # evalueren in plaats van een resource-helper: zelfde verwijzing, andere vorm.
+    for m in _EVAL_NAAM.finditer(tekst):
+        soort_m = _EVAL_SOORT.search(tekst, m.end())
+        if soort_m is not None:
+            uit.append(
+                Verwijzing(soort_m.group(1).lower(), m.group(1), pad.stem, tekst.count("\n", 0, m.start()) + 1, klasse_uit)
+            )
     return uit
 
 
@@ -190,7 +200,14 @@ def controleer(wortel: Path, declaratie: dict) -> Uitslag:
     modules = sorted(d.name for d in res.iterdir() if d.is_dir() and (d / f"{d.name}.nl").exists())
     onvolledig = 0
     for m in modules:
-        mist = [naam for naam, pad in (("documentatiepagina", docs / f"{m}.md"), ("testbestand", res / "tests" / f"{m}Test.nl")) if not pad.exists()]
+        # De doc-indeling is veranderd (2026): modules staan onder packages/,
+        # of in een eigen map met een index.md (lang/index.md, logic/index.md).
+        docpad = docs / f"{m}.md"
+        if not docpad.exists():
+            alternatief = wortel / "docs/reference" / m / "index.md"
+            if alternatief.exists():
+                docpad = alternatief
+        mist = [naam for naam, pad in (("documentatiepagina", docpad), ("testbestand", res / "tests" / f"{m}Test.nl")) if not pad.exists()]
         if mist:
             onvolledig += 1
             u.bevindingen.append(f"D1  stdlib-module '{m}' mist: {', '.join(mist)}")
