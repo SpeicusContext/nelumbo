@@ -132,16 +132,16 @@ public class KnownBugsTest extends NelumboTestBase {
 
     // ==== parser / diagnostics ====
 
+    @KnownBug("query without expected result consumes a following query that starts with '[' as its BINDING")
+    @Test
+    public void queryWithoutExpectationGluesNextList() {
+        bugResource("query-without-expectation-glues-next-list.nl");
+    }
+
     @KnownBug("// directly after operator char swallowed into operator token")
     @Test
     public void commentAfterOperator() {
         bugResource("comment-after-operator.nl");
-    }
-
-    @KnownBug("multi-line STRING token crashes checkToken with -ea")
-    @Test
-    public void multilineStringAssert() {
-        bugResource("multiline-string-assert.nl");
     }
 
     @KnownBug("single-hole functor (Cell ::= <Integer>) makes the parser NPE on every later Integer expression")
