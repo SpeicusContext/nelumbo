@@ -132,6 +132,12 @@ public class KnownBugsTest extends NelumboTestBase {
 
     // ==== parser / diagnostics ====
 
+    @KnownBug("query without expected result consumes a following query that starts with '[' as its BINDING")
+    @Test
+    public void queryWithoutExpectationGluesNextList() {
+        bugResource("query-without-expectation-glues-next-list.nl");
+    }
+
     @KnownBug("// directly after operator char swallowed into operator token")
     @Test
     public void commentAfterOperator() {
