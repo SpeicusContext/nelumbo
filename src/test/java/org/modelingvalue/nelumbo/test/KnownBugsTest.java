@@ -144,12 +144,6 @@ public class KnownBugsTest extends NelumboTestBase {
         bugResource("comment-after-operator.nl");
     }
 
-    @KnownBug("multi-line STRING token crashes checkToken with -ea")
-    @Test
-    public void multilineStringAssert() {
-        bugResource("multiline-string-assert.nl");
-    }
-
     @KnownBug("single-hole functor (Cell ::= <Integer>) makes the parser NPE on every later Integer expression")
     @Test
     public void singleHoleFunctorParserNpe() {
