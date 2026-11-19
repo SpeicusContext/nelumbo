@@ -176,12 +176,6 @@ public class KnownBugsTest extends NelumboTestBase {
         bugResource("nested-argument-variable-not-navigated.nl");
     }
 
-    @KnownBug("variable in a generic struct term nested two levels deep is not bound by equality")
-    @Test
-    public void genericStructNestedEqualityBinding() {
-        bugResource("generic-struct-nested-equality-binding.nl");
-    }
-
     @KnownBug("conditional expression (c then x else y) whose condition and branch share a variable NPEs")
     @Test
     public void thenElseSharedVariableNpe() {
