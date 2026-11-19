@@ -120,3 +120,13 @@ regels declaratie en één query — van de soort die in hun known-bug-suite pas
 - De proef draaide met de CLI. Het project documenteert dat dezelfde fout zich
   in de CLI en in de test-JVM anders kan tonen.
 - Er is niet gekeken naar `master` of naar de werkbranches upstream.
+
+---
+
+**Hertoets 2026-11-19** (develop 125c2976, CLI, Temurin 21.0.12.1, zie
+`20261119-hertoets-develop.md`): B-003 onveranderd correct. **B-005 weerlegd
+als fout**: Object-termen geven nu `[..][..]` (onbekend) in plaats van een
+stellig onwaar. **B-006 deels opgelost**: één niveau bindt nu; twee niveaus
+nog steeds niet — daarvoor staat een repro in het format van het project op
+branch `aiworkbench/hertoets-20261119`
+(`bugs/generic-struct-nested-equality-binding.nl`).

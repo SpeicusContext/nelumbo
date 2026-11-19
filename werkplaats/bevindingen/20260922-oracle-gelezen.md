@@ -125,3 +125,13 @@ even belangrijk: de eerste versie meldde `examples/max.nl` omdat mijn eigen
 splitsing de ternaire operator voor een query aanzag. Zonder de controle
 "telt de engine evenveel queries als ik?" was dat als bevinding over het
 project blijven staan.
+
+---
+
+**Hertoets 2026-11-19** (develop 125c2976, CLI, zie
+`20261119-hertoets-develop.md`): **B-042 weerlegd voor deze trigger** —
+`1/0=x ?` geeft nu de diagnostiek "BigInteger divide by zero" in plaats van
+een onafgevangen `ArithmeticException`. De algemene opmerking over het
+doorgeven van `RuntimeException` in `EvalService` blijft een code-lezing,
+geen repro. B-043/B-044 niet hertoetst (daarvoor moet de oracle-lens zelf
+opnieuw draaien).

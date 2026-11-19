@@ -95,3 +95,14 @@ erbij: de verkleinde invoer reproduceerde niet in mijn losse proef, en ik
 zocht een half uur naar gedeelde toestand die er niet was. De oorzaak was dat
 Gradle assertions aanzet en mijn losse `java`-aanroep niet. Een verkleind
 geval reproduceert alleen onder dezelfde vlaggen.
+
+---
+
+**Hertoets 2026-11-19** (develop 125c2976, CLI met `-ea`, zie
+`20261119-hertoets-develop.md`): **B-045 nog actueel** — ook een *geldige*
+tekenreeks over twee regels crasht met `StringIndexOutOfBoundsException`
+uit `checkToken`; zonder `-ea` antwoordt de query correct. Inmiddels al
+geregistreerd upstream als `@KnownBug("multi-line STRING token crashes
+checkToken with -ea")` (`bugs/multiline-string-assert.nl`); onze gesloten
+tekenreeks is een tweede invoer voor dezelfde bekende bug en behoeft dus
+geen nieuwe melding.

@@ -69,3 +69,10 @@ werkplaats, dus op de onaangeraakte build van het project): `BUILD FAILED in
 `-D`, niet via de omgeving), waar `map` in de Java-code zit, en of het op de
 werkbranches upstream anders is. De oorzaak ligt mogelijk in
 immutable-collections en niet in Nelumbo.
+
+---
+
+**Hertoets 2026-11-19** (develop 125c2976, CLI, zie
+`20261119-hertoets-develop.md`): **B-015 niet meer reproduceerbaar via de
+engine** — 5 van 5 runs correct met `PARALLEL_COLLECTIONS=true`. Klopt met
+de CLAUDE.md-notitie dat `KnowledgeBase` sinds 2026-10-06 sequentieel werkt.
