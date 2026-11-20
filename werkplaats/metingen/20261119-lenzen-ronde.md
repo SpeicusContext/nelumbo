@@ -69,8 +69,18 @@ tests, hernoemde sudoku-voorbeelden, declaraties verouderd). Na reparatie
 
 ## Oracle (Descartes)
 
-Loopt op het moment van schrijven over de hele kern; uitslag volgt in een
-later bericht.
+`pitest -PlensDiepteEngine=descartes` over de hele kern (7 uur 46 minuten,
+build succesvol):
+
+- 1.041 methoden met een extreme mutant: **766 getest, 41 deels getest, 79
+  pseudo-getest, 155 niet gedekt.** Van de 886 gedekte methoden is 8,9%
+  pseudo-getest en 4,6% deels getest.
+- Pseudo-getest (extreme mutanten overleven alles): o.a.
+  `KnowledgeBase.run/cleanup/register`, `ResourceImportResolver.resolve`,
+  de Finder-methodes van NelumboConstructor/NelumboMethod/
+  NelumboFunctorField.
+- Geen nieuwe crash of onverwachte uitzondering in de run zelf; de meting
+  geeft dus vooral een kaart van testkwaliteit, geen nieuwe bug.
 
 ## Breedte (JaCoCo) en CRAP
 
