@@ -44,10 +44,15 @@ symptoom en niet de hoofdoorzaak.
 
 ## Fix
 
-In `Rule.infer` worden `consequence` en `condition` na de eerste binding opnieuw
-met de verzamelde hernoemingen gebonden. Daarbij wordt het reeds gebonden predicaat
-als declaratie gebruikt, zodat ook de eerder gebonden subtermen dezelfde
-variabele-identiteit krijgen.
+In `Node.getBinding` worden bij een nieuwe variabelehernoeming ook de al bestaande
+bindings in `vars` bijgewerkt. Zo volgt een eerdere binding als `p1 -> a` de nieuwe
+hernoeming `a -> n1` meteen. Daardoor gebruiken conditie en consequentie weer dezelfde
+variabele-identiteit.
+
+Een eerdere proef met het achteraf normaliseren van `consequence` en `condition` in
+`Rule.infer` is verworpen: die veranderde recursieve regels zoals Fibonacci. De
+uiteindelijke wijziging zit alleen in de matching zelf en laat de regeluitvoering
+ongemoeid.
 
 Er zijn geen filters toegevoegd die onverenigbare feiten of falsehoods gewoon
 verwijderen. Die zouden het symptoom verbergen en geldige inferentie kunnen
@@ -82,5 +87,8 @@ conditionelen. `KnownBugsTest.thenElseSharedVariableNpe` is vervangen door
 ## Verificatie
 
 - De gerichte regressietest is groen.
-- Het volledige CLI-harnas telt **20 bekende bugs** op deze branchbasis.
+- Het volledige CLI-harnas telt **19 bekende bugs** na integratie met de eerdere
+  parserfix.
+- SpotBugs blijft op **302 bevindingen in 13 rapporten**, zonder extra null- of
+  resource-waarschuwingen.
 - De tijdelijke diagnose- en filterexperimenten zijn niet in de fix achtergebleven.
