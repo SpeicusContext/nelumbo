@@ -73,6 +73,16 @@ public class RegressionTest extends NelumboTestBase {
     }
 
     @RepeatedTest(10)
+    public void singleHoleFunctorDiagnostic() throws IOException {
+        String name = "single-hole-functor-parser-npe.nl";
+        String source = new String(
+                RegressionTest.class.getResourceAsStream(NelumboConstants.NELUMBO_TESTS + name).readAllBytes());
+        EvalResult result = evaluate(source, name, 60_000);
+        assertTrue(result.diagnostics().stream().anyMatch(d -> d.message().contains("only a type hole")),
+                () -> "diagnostics: " + result.diagnostics());
+    }
+
+    @RepeatedTest(10)
     public void operatorSplitCombiningMarksNpe() throws IOException {
         String name = "operator-split-combining-marks-npe.nl";
         String source = new String(
