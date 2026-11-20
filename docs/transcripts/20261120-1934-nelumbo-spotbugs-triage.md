@@ -26783,3 +26783,1129 @@ import uuid
 wire = Path('/home/skimi/.kimi-code/sessions/wd_devai_4bb0f3727623/session_c11ab535-5c99-4f...
 - `cwd`: /home/skimi/DevAI
 - `timeout`: 300
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "3616 gebeurtenissen → /home/skimi/DevAI/nelumbo/build/transcript-d42b595e8f92492d9ae948e6bef1112c/20261120-2058-nelumbo-spotbugs-triage-kimi.jsonl.gz\nLeesbare .md: zcat /home/skimi/DevAI/nelumbo/build/transcript-d42b595e8f92492d9ae948e6bef1112c/20261120-2058-nelumbo-spotbugs-triage-kimi.jsonl.gz > /tmp/bus.jsonl && python3 scripts/save-transcript.py /tmp/bus.jsonl --no-jsonl\nJSONL copy:  /home/skimi/DevAI/nelumbo/docs/transcripts/20261120-1958-nelumbo-spotbugs-triage.jsonl.gz (0.3 
+```
+
+</details>
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: gzip -t docs/transcripts/20261120-1934-nelumbo-spotbugs-triage.jsonl.gz && git add -- docs/transcripts/20261120-1934-nelumbo-spotbugs-triage.md docs/transcripts/20261120-1934-nelumbo-spotbugs-triage.j...
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 120
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "Tool output exceeded 50000 characters; the full output was saved to a file.\ntool_name: Bash\ntool_call_id: tool_70yWtU1kwFJZr8XfRmk83HWL\noutput_size_chars: 57133\noutput_path: /home/skimi/.kimi-code/sessions/wd_devai_4bb0f3727623/session_c11ab535-5c99-4fda-a0f2-1670bc538a1b/agents/main/tasks/bash-6peapuod/output.log\nnext_step: Use Read with output_path to page through the saved output, or Grep to search it.\n\n[preview: chars [0, 4096)]\ndocs/transcripts/20261120-1934-nelumbo-spot
+```
+
+</details>
+
+## A: []
+
+De transcriptcommit stopte op de whitespace-controle: het leesbare transcript bevat letterlijk overgenomen tooluitvoer met eindspaties. Ik laat die historische inhoud ongemoeid en commit alleen de drie reeds geselecteerde archiefbestanden.
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: git diff --cached --stat && git status --short && git commit -m "docs(transcripts): archive type-hole semantic decision" -m "Co-Authored-By: Speicus cONtext activity aNimatOr agent, speicus brein (kim...
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 120
+
+<details><summary>Tool result</summary>
+
+```
+{"output": " .../20261120-1934-nelumbo-spotbugs-triage.jsonl.gz |   Bin 0 -> 326709 bytes\n .../20261120-1934-nelumbo-spotbugs-triage.md       | 26785 +++++++++++++++++++\n ...-1934-nelumbo-spotbugs-triage.observations.json |    13 +\n 3 files changed, 26798 insertions(+)\nA  docs/transcripts/20261120-1934-nelumbo-spotbugs-triage.jsonl.gz\nA  docs/transcripts/20261120-1934-nelumbo-spotbugs-triage.md\nA  docs/transcripts/20261120-1934-nelumbo-spotbugs-triage.observations.json\n?? scripts/\n[aiwor
+```
+
+</details>
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: git push -u origin aiworkbench/document-single-hole-crash && git fetch origin && git rev-parse HEAD origin/aiworkbench/document-single-hole-crash && git status --short --branch
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 300
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "remote: slagboom: geen scope gevonden voor 'nelumbo'        \nremote: slagboom: push toegestaan (geen scope = open slagboom)        \nremote: \nremote: Create a new pull request for 'aiworkbench/document-single-hole-crash':        \nremote:   https://192.168.64.1:3000/st-artefactbureau/nelumbo/compare/develop...aiworkbench/document-single-hole-crash        \nremote: \nTo ssh://forgejo/st-artefactbureau/nelumbo.git\n * [new branch]        aiworkbench/document-single-hole-crash -> aiwo
+```
+
+</details>
+
+## A: []
+
+De branch staat nu op Forgejo en is identiek aan de lokale commits. Ik controleer nog of ik met de bestaande tooling ook meteen een echte pull request kan openen, zodat je niet alleen een vergelijkingslink krijgt.
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: which tea || true; which gh || true; which curl || true
+- `cwd`: /home/skimi/DevAI/nelumbo
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: python3 - <<'PY'
+import json,re
+p='/home/skimi/.kimi-code/sessions/wd_devai_4bb0f3727623/session_c11ab535-5c99-4fda-a0f2-1670bc538a1b/agents/main/wire.jsonl'
+with open(p) as f:
+    for n,line in enume...
+- `cwd`: /home/skimi/DevAI
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "/home/skimi/.local/bin/gh\n/usr/bin/curl\n", "durationMs": 6}
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "1300 curl -sk -m 5 'https://192.168.64.1:3000/api/v1/version'; echo; curl -sk -m 5 'https://192.168.64.1:3000/api/v1/repos/st-artefactbureau/nelumbo' | python3 -c 'import json,sys; d=json.load(sys.stdin); print({k:d.get(k) for k in [\"full_name\",\"private\",\"has_pull_requests\",\"has_issues\",\"default_branch\"]})' 2>&1 | head -3; curl -sk -m 5 'https://192.168.64.1:3000/api/v1/repos/st-artefactbureau/nelumbo/branches' | python3 -c 'import json,sys; print([b[\"name\"] for b in json
+```
+
+</details>
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: gh auth status -h 192.168.64.1
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 60
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "You are not logged into any GitHub hosts. To log in, run: gh auth login\nCommand failed with exit code: 1.", "isError": true, "durationMs": 79}
+```
+
+</details>
+
+## A: []
+
+De branch is gepusht en de remote wijst exact naar `5e392abb`. Een PR kan ik hier niet zelf openen omdat `gh` geen Forgejo-login heeft; de vergelijkingslink voor de PR staat hieronder.
+
+### A: [] (tool calls)
+
+**Tool: TodoList**
+- `todos`: [{'title': 'Repository en richtlijnen controleren', 'status': 'done'}, {'title': 'Validatie terugdraaien en bugrepro herstellen', 'status': 'done'}, {'title': 'Beide oplossingsroutes documenteren', 's...
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "Todo list updated.\nCurrent todo list:\n  [done] Repository en richtlijnen controleren\n  [done] Validatie terugdraaien en bugrepro herstellen\n  [done] Beide oplossingsroutes documenteren\n  [done] Semantische impact overige fixes toetsen\n  [done] Crash en volledige regressies verifiëren\n  [done] Transcriptarchieven verversen\n  [done] Terugdraaiing committen en op Forgejo zetten\n\nEnsure that you continue to use the todo list to track progress. Mark tasks done immediately after 
+```
+
+</details>
+
+## A: []
+
+De terugdraaiing staat op Forgejo in branch:
+
+`aiworkbench/document-single-hole-crash`
+
+**Commits:**
+- `cf7c3077` — validatie verwijderd, oorspronkelijke bugrepro hersteld en beide oplossingsroutes beschreven.
+- `5e392abb` — volledige ontwerp-historie als transcript toegevoegd.
+
+**Verificatie:**
+- JUnit: **1.312 tests, 0 mislukt, 0 fouten, 23 overgeslagen**;
+- CLI-harnas: weer **20 bekende bugs**, inclusief deze crash;
+- SpotBugs: ongewijzigd **302 bevindingen in 13 rapporten**;
+- remote branch gecontroleerd en exact gelijk aan de lokale commits.
+
+Het makersverslag staat in `werkplaats/bevindingen/20261120-single-hole-functor.md`. De bredere semantische beoordeling—ook van B-006 en B-058—staat in `werkplaats/bevindingen/20261120-semantische-impact-fixes.md`.
+
+**Open hier de pull request:**
+[develop ← aiworkbench/document-single-hole-crash](https://192.168.64.1:3000/st-artefactbureau/nelumbo/compare/develop...aiworkbench/document-single-hole-crash)
+
+Ik kon de PR niet zelf aanmaken omdat `gh` geen Forgejo-login heeft. Het transcript in de dotfiles-repository is lokaal ververst, maar bewust niet op `main` gecommit.
+
+## A: []
+
+Ik kijk of PR #15 door een inhoudelijk conflict, een check of de PR-status zelf geblokkeerd wordt. Ik verander nog niets aan de merge of de branch.
+
+### A: [] (tool calls)
+
+**Tool: TodoList**
+- `todos`: [{'title': 'PR #15 en mergeblokkade onderzoeken', 'status': 'in_progress'}, {'title': 'Vastgestelde blokkade oplossen', 'status': 'pending'}, {'title': 'PR opnieuw controleren en terugkoppelen', 'stat...
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "Todo list updated.\nCurrent todo list:\n  [in_progress] PR #15 en mergeblokkade onderzoeken\n  [pending] Vastgestelde blokkade oplossen\n  [pending] PR opnieuw controleren en terugkoppelen\n\nEnsure that you continue to use the todo list to track progress. Mark tasks done immediately after finishing them, and keep exactly one task in_progress when work is underway.", "durationMs": 0}
+```
+
+</details>
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: curl --insecure --silent --show-error --fail 'https://192.168.64.1:3000/api/v1/repos/st-artefactbureau/nelumbo/pulls/15' | python3 -c 'import json,sys; d=json.load(sys.stdin); keys=["number","state","...
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 60
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: git fetch origin && git status --short --branch && git log --oneline --decorate --graph -12 --all --branches='develop' --branches='aiworkbench/document-single-hole-crash'
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 120
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: curl --insecure --silent --show-error --fail 'https://192.168.64.1:3000/api/v1/repos/st-artefactbureau/nelumbo/commits/5e392abb1272c862a172f9afa1e44ea37608b1ff/status' | python3 -c 'import json,sys; d...
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 60
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "curl: (22) The requested URL returned error: 404\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import json,sys; d=json.load(sys.stdin); keys=[\"number\",\"state\",\"title\",\"mergeable\",\"merged\",\"merge_commit_sha\",\"merge_base\",\"rebaseable\",\"additions\",\"deletions\",\"changed_files\",\"commits\",\"url\",\"html_url\"]; print(json.dumps({k:d.get(k) for k in keys},indent=2)); print(\"head\",d.get(\"head\",{}).get(\"ref\"),d.get(\"head\",{})
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "From ssh://forgejo/st-artefactbureau/nelumbo\n   2a3a771d..615f5342  develop    -> origin/develop\n## aiworkbench/document-single-hole-crash...origin/aiworkbench/document-single-hole-crash\n?? scripts/\n*   615f5342 (origin/develop, origin/HEAD) Merge pull request 'aiworkbench/document-single-hole-crash' (#14) from aiworkbench/document-single-hole-crash into develop\n|\\  \n| * 5e392abb (HEAD -> aiworkbench/document-single-hole-crash, origin/aiworkbench/document-single-hole-crash) do
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "curl: (22) The requested URL returned error: 404\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import json,sys; d=json.load(sys.stdin); print(json.dumps(d,indent=2)[:12000])\n                       ~~~~~~~~~^^^^^^^^^^^\n  File \"/usr/lib/python3.14/json/__init__.py\", line 298, in load\n    return loads(fp.read(),\n        cls=cls, object_hook=object_hook,\n        parse_float=parse_float, parse_int=parse_int,\n        parse_constant=parse_constan
+```
+
+</details>
+
+## A: []
+
+Deze terugdraaiing is inmiddels al gemerged als **PR #14**; `develop` staat op mergecommit `615f5342`. PR #15 geeft via de API juist een 404. Ik zoek nu of #15 een andere PR of alleen een issue is.
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: curl --insecure --silent --show-error 'https://192.168.64.1:3000/api/v1/repos/st-artefactbureau/nelumbo/pulls?state=all&limit=50' | python3 -c 'import json,sys; d=json.load(sys.stdin); print(type(d)._...
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 60
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: for path in issues/15 pulls/14; do echo "$path"; curl --insecure --silent --show-error -w '\nHTTP %{http_code}\n' "https://192.168.64.1:3000/api/v1/repos/st-artefactbureau/nelumbo/$path" | python3 -c ...
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 60
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: git show --stat --oneline --decorate origin/develop && git diff --stat origin/develop~1..origin/develop && git diff --check origin/develop~1..origin/develop
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 60
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "dict\n{'message': \"The target couldn't be found.\", 'url': 'https://192.168.64.1:3000/api/swagger', 'errors': []}\n", "durationMs": 24}
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "issues/15\n404\n\n{\n  \"number\": null,\n  \"state\": null,\n  \"title\": null,\n  \"mergeable\": null,\n  \"merged\": null,\n  \"html_url\": null,\n  \"body\": null\n}\npulls/14\n404\n\n{\n  \"number\": null,\n  \"state\": null,\n  \"title\": null,\n  \"mergeable\": null,\n  \"merged\": null,\n  \"html_url\": null,\n  \"body\": null\n}\n", "durationMs": 28}
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "Tool output exceeded 50000 characters; the full output was saved to a file.\ntool_name: Bash\ntool_call_id: tool_5PkwcvNlIVTdBcbmPIti928D\noutput_size_chars: 58848\noutput_path: /home/skimi/.kimi-code/sessions/wd_devai_4bb0f3727623/session_c11ab535-5c99-4fda-a0f2-1670bc538a1b/agents/main/tasks/bash-tvmzqbbq/output.log\nnext_step: Use Read with output_path to page through the saved output, or Grep to search it.\n\n[preview: chars [0, 4096)]\n615f5342 (origin/develop, origin/HEAD) Merg
+```
+
+</details>
+
+## A: []
+
+De API geeft nu ook bij bestaande PR’s een “target not found”; dat kan dus een toegangsprobleem van de API zijn en bewijst niet dat #15 niet bestaat. Ik kijk via de wel werkende SSH-route welke PR-refs en branches Forgejo echt heeft.
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: git ls-remote origin 'refs/pull/*/head' 'refs/heads/*'
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 120
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: for path in version repos/st-artefactbureau/nelumbo; do echo "$path"; curl --insecure --silent --show-error -w '\nHTTP %{http_code}\n' "https://192.168.64.1:3000/api/v1/$path" | python3 -c 'import sys...
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 60
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: curl --insecure --silent --show-error --location -w '\nHTTP %{http_code}\n' 'https://192.168.64.1:3000/st-artefactbureau/nelumbo/pulls/15' | python3 -c 'import sys,re; s=sys.stdin.read(); print(s[-120...
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 60
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "5e392abb1272c862a172f9afa1e44ea37608b1ff\trefs/heads/aiworkbench/document-single-hole-crash\n6a68135e399624e76dc322177d5d2b960bbe5d19\trefs/heads/aiworkbench/fix-single-hole-functor-npe\n08b65039fa888e28b410cb3a885186f38240fd49\trefs/heads/aiworkbench/fix-then-else-shared-variable-npe\n95d451bd13358b88c1b0c0a590480e0bf479436b\trefs/heads/aiworkbench/naar-upstream-b006\nda9374f5e4de1fc48b63e53e53a94a021f739299\trefs/heads/aiworkbench/naar-upstream-b045\n1cb4c653d4c1d1cefc2129e4b1c47af
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "version\n{\"version\":\"17.0.1\"}\n\nHTTP 200\n\nrepos/st-artefactbureau/nelumbo\n{\"message\":\"The target couldn't be found.\",\"url\":\"https://192.168.64.1:3000/api/swagger\",\"errors\":[]}\n\nHTTP 404\n\n", "durationMs": 37}
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "Not found.\n\nHTTP 404\n\ntitels: []\naanmelden: False\nconflict: False\nNot found.\n\nHTTP 404\n\n", "durationMs": 20}
+```
+
+</details>
+
+## A: []
+
+Nu is het duidelijker: **#15 is niet onze nieuwe terugdraai-PR**, maar de oudere then-else-branch bij commit `08b65039`. Onze terugdraaiing was #14 en is al gemerged. Ik controleer nu of #15 alleen verouderde documentatie bevat en waar die botst met de huidige `develop`.
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: git merge-tree --write-tree --name-only origin/develop 08b65039
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 60
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: git log --oneline --cherry-pick --right-only origin/develop...08b65039 && git show --stat --oneline 08b65039 && git show --format= --no-ext-diff 08b65039 -- werkplaats/bevindingen/20261120-semantische...
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 60
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: git merge-base origin/develop 08b65039 && git diff --name-status origin/develop...08b65039
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 60
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "aed12abce23dfa5cb9d68105fac796b02de48b3b\nwerkplaats/bevindingen/20261120-semantische-impact-fixes.md\n\nAuto-merging werkplaats/bevindingen/20261120-semantische-impact-fixes.md\nCONFLICT (content): Merge conflict in werkplaats/bevindingen/20261120-semantische-impact-fixes.md\nCommand failed with exit code: 1.", "isError": true, "durationMs": 6}
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "08b65039 docs(werkplaats): record maintainer intent evidence and DSL impact\n08b65039 docs(werkplaats): record maintainer intent evidence and DSL impact\n .../20261120-semantische-impact-fixes.md           | 26 +++++++++++++++++++++-\n 1 file changed, 25 insertions(+), 1 deletion(-)\ndiff --git a/werkplaats/bevindingen/20261120-semantische-impact-fixes.md b/werkplaats/bevindingen/20261120-semantische-impact-fixes.md\nindex 9313fbf9..5bc5a050 100644\n--- a/werkplaats/bevindingen/20261
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "bf72f1986fce65dac17a219b4b9f2f779c409be2\nM\twerkplaats/bevindingen/20261120-semantische-impact-fixes.md\n", "durationMs": 4}
+```
+
+</details>
+
+## A: []
+
+De blokkade is één conflict in `werkplaats/bevindingen/20261120-semantische-impact-fixes.md`. De enige nieuwe commit in #15 is oude documentatie; #14 heeft die informatie al herzien en opgenomen. Ik controleer nog of de gemergde `develop` exact dezelfde bestanden heeft als onze geteste branch.
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: git rev-parse 'origin/develop^{tree}' '5e392abb^{tree}' && git diff --exit-code origin/develop 5e392abb && git diff --exit-code origin/develop HEAD -- werkplaats/bevindingen/20261120-semantische-impac...
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 60
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "20f997cc53a9af6d1d5576657f029d0a1e5a8936\n20f997cc53a9af6d1d5576657f029d0a1e5a8936\n", "durationMs": 7}
+```
+
+</details>
+
+### A: [] (tool calls)
+
+**Tool: TodoList**
+- `todos`: [{'title': 'PR #15 en mergeblokkade onderzoeken', 'status': 'done'}, {'title': 'Mergeadvies zonder codewijziging bepalen', 'status': 'done'}, {'title': 'Develop en geteste branch vergelijken', 'status...
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "Todo list updated.\nCurrent todo list:\n  [done] PR #15 en mergeblokkade onderzoeken\n  [done] Mergeadvies zonder codewijziging bepalen\n  [done] Develop en geteste branch vergelijken\n\nEnsure that you continue to use the todo list to track progress. Mark tasks done immediately after finishing them, and keep exactly one task in_progress when work is underway.", "durationMs": 0}
+```
+
+</details>
+
+## A: []
+
+Klopt: **#15 heeft een mergeconflict, maar je hoeft deze PR niet te mergen.** Je kunt hem beter sluiten.
+
+De situatie is:
+
+- **#13** bevatte de then-else-fix en is al gemerged.
+- **#14** bevatte de teruggedraaide typegatvalidatie en is eveneens al gemerged. `develop` staat nu op `615f5342`.
+- **#15** is de oude then-else-branch met één extra documentatiecommit: `08b65039`. Er zit **geen nieuwe code** meer in die we nodig hebben.
+
+Het conflict zit in:
+
+`werkplaats/bevindingen/20261120-semantische-impact-fixes.md`
+
+#15 beschrijft daarin nog de oude situatie waarin de typegatvalidatie een gekozen oplossing was. #14 heeft diezelfde informatie later herzien: de validatie is teruggedraaid en beide semantische routes zijn beschreven.
+
+Ik heb ook gecontroleerd dat de huidige `develop` **exact dezelfde bestandsinhoud heeft als onze volledig geteste branch `5e392abb`**.
+
+**Mijn advies: sluit #15 als vervangen door #14.** Los het conflict niet door het oude document te kiezen, want dan zet je verouderde conclusies terug. Er is geen aanvullende commit of PR nodig.
+
+## A: []
+
+Prima. Er gaat niets belangrijks verloren:
+
+- de then-else-fix zit al in **#13**;
+- de terugdraaiing en actuele semantische documentatie zitten in **#14**;
+- `develop` komt exact overeen met de volledig geteste branch.
+
+#15 was alleen nog verouderde documentatie. De repository is hiermee weer overzichtelijk.
+
+## A: []
+
+Ik toets dit aan de echte `develop` en aan het eigen harnas van de makers: open bugs onder `bugs/` met `@KnownBug`, en fixes onder `tests/` met een regressietest. De Java-only fixes beoordeel ik apart.
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: git fetch origin && git rev-parse origin/develop HEAD && git diff --stat HEAD origin/develop && git log --oneline --decorate -4 origin/develop
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 120
+
+### A: [] (tool calls)
+
+**Tool: Grep**
+- `path`: /home/skimi/DevAI/nelumbo/src/test/java/org/modelingvalue/nelumbo/test/KnownBugsTest.java
+- `pattern`: @KnownBug|bugResource\(|NELUMBO_BUGS|String +name
+- `output_mode`: content
+- `head_limit`: 150
+
+### A: [] (tool calls)
+
+**Tool: Grep**
+- `path`: /home/skimi/DevAI/nelumbo/src/test/java/org/modelingvalue/nelumbo/test/RegressionTest.java
+- `pattern`: public void (genericStructNestedEqualityBinding|multilineStringSpanningLines|multilineStringAssert|operatorSplitCombiningMarksNpe|thenElseSharedVariable)|testResource\("|String name =
+- `output_mode`: content
+- `head_limit`: 100
+
+### A: [] (tool calls)
+
+**Tool: Grep**
+- `path`: /home/skimi/DevAI/nelumbo/CLAUDE.md
+- `pattern`: KnownBug|bugs/|RegressionTest|bug|testResource|RepeatedTest
+- `output_mode`: content
+- `head_limit`: 100
+
+### A: [] (tool calls)
+
+**Tool: Glob**
+- `path`: /home/skimi/DevAI/nelumbo
+- `pattern`: {README*,CONTRIBUTING*,LEES*}
+- `head_limit`: 30
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "615f5342eb09579794176924fd1114201927844b\n5e392abb1272c862a172f9afa1e44ea37608b1ff\n615f5342 (origin/develop, origin/HEAD) Merge pull request 'aiworkbench/document-single-hole-crash' (#14) from aiworkbench/document-single-hole-crash into develop\n5e392abb (HEAD -> aiworkbench/document-single-hole-crash, origin/aiworkbench/document-single-hole-crash) docs(transcripts): archive type-hole semantic decision\ncf7c3077 revert: withdraw lone type-hole validation\n2a3a771d Merge pull request
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "nelumbo/CLAUDE.md:93:- Hover (`DocumentHoverService`, pinned by `HoverMarkdownTest`): right at the end of a query (a hint's position) it is `QueryResult.hover()`, kept in the hint's `data`: the time, a long result the label cut short, \"Double-click the result to make it the expected result\", but not the message of a mismatch or overload (their problem marker shows it; `ExpectedResultEditTest`). Elsewhere only types (name and supertypes, without Java-class types like `$Object`), var
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "nelumbo/src/test/java/org/modelingvalue/nelumbo/test/KnownBugsTest.java:32:// remove the @KnownBug and promote the method to RegressionTest (twenty-three\nnelumbo/src/test/java/org/modelingvalue/nelumbo/test/KnownBugsTest.java:141:    @KnownBug(\"query without expected result consumes a following query that starts with '[' as its BINDING\")\nnelumbo/src/test/java/org/modelingvalue/nelumbo/test/KnownBugsTest.java:144:        bugResource(\"query-without-expectation-glues-next-list.nl\"
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "nelumbo/src/test/java/org/modelingvalue/nelumbo/test/RegressionTest.java:52:        testResource(\"literal-type-hole-pattern-merge.nl\");\nnelumbo/src/test/java/org/modelingvalue/nelumbo/test/RegressionTest.java:56:    public void genericStructNestedEqualityBinding() {\nnelumbo/src/test/java/org/modelingvalue/nelumbo/test/RegressionTest.java:57:        testResource(\"generic-struct-nested-equality-binding.nl\");\nnelumbo/src/test/java/org/modelingvalue/nelumbo/test/RegressionTest.jav
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": ".pytest_cache/README.md\nwerkplaats/bevindingen/LEES-MIJ.md\nwerkplaats/LEES-MIJ.md\nwebsite/src/main/frontend/README.md\nREADME.md\nlsp/plugins/vscode/README.md\nlsp/plugins/neovim/README.md\nlsp/plugins/intellij/README.md\nlsp/plugins/eclipse/README.md", "durationMs": 22}
+```
+
+</details>
+
+## A: []
+
+De regels zijn inderdaad expliciet in `CLAUDE.md:283-290`. Ik controleer nu ook de koppen van onze repro’s en de uitzondering voor LSP-bevindingen; alleen “de test is groen” is hier niet voldoende.
+
+### A: [] (tool calls)
+
+**Tool: Read**
+- `path`: /home/skimi/DevAI/nelumbo/src/test/java/org/modelingvalue/nelumbo/test/KnownBugsTest.java
+- `line_offset`: 1
+- `n_lines`: 140
+
+### A: [] (tool calls)
+
+**Tool: Read**
+- `path`: /home/skimi/DevAI/nelumbo/src/main/resources/org/modelingvalue/nelumbo/bugs/single-hole-functor-parser-npe.nl
+
+### A: [] (tool calls)
+
+**Tool: Read**
+- `path`: /home/skimi/DevAI/nelumbo/src/main/resources/org/modelingvalue/nelumbo/tests/generic-struct-nested-equality-binding.nl
+
+### A: [] (tool calls)
+
+**Tool: Read**
+- `path`: /home/skimi/DevAI/nelumbo/src/main/resources/org/modelingvalue/nelumbo/tests/multiline-string-assert.nl
+
+### A: [] (tool calls)
+
+**Tool: Read**
+- `path`: /home/skimi/DevAI/nelumbo/src/main/resources/org/modelingvalue/nelumbo/tests/multiline-string-spanning-lines.nl
+
+### A: [] (tool calls)
+
+**Tool: Read**
+- `path`: /home/skimi/DevAI/nelumbo/src/main/resources/org/modelingvalue/nelumbo/tests/operator-split-combining-marks-npe.nl
+
+### A: [] (tool calls)
+
+**Tool: Read**
+- `path`: /home/skimi/DevAI/nelumbo/src/main/resources/org/modelingvalue/nelumbo/tests/then-else-shared-variable-npe.nl
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "1\t//~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n2\t// (C) Copyright 2018-2026 Modeling Value Group B.V. (http://modelingvalue.org)                                        ~\n3\t//                                                                                                                     ~\n4\t// Licensed under the GNU Lesser General Public License v3.0 (the 'License'). You may not use this file except
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "1\t// Bug: a functor alternative that is a lone type hole (`Cell ::= blank, <Integer>`) is\n2\t// accepted, but from then on the parser crashes (NullPointerException) on every Integer\n3\t// expression, also unrelated ones like `1+1=v`.\n4\t// Correct: the coercion works, or (if a lone hole is illegal) a diagnostic at the declaration.\n5\timport nelumbo.integers\n6\t\n7\tCell    :: Object\n8\tCell    ::= blank, <Integer>\n9\tInteger ::= num(<Cell>)\n10\tInteger k, v\n11\t\n12\tnum(bl
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "1\t// Regression test (fixed 2026-11-19; was bugs/generic-struct-nested-equality-binding.nl).\n2\t// Equality between generic struct terms nested two levels deep must bind the\n3\t// variable: box(box(c))=box(box(red)) gives c=red. (Was: the literal functor's\n4\t// pattern types were converted with the shallow Type.toLiteral, so the outer\n5\t// box's argument kept Box<Color> on one side and Box<{Color,Literal}> on the\n6\t// other; the functors compared unequal and Equal returned n
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "1\t// Regression test (fixed 2026-11-19; was bugs/multiline-string-assert.nl).\n2\t// An unclosed string quote must give parse diagnostics, not a\n3\t// StringIndexOutOfBoundsException from checkToken (with java -ea).\n4\t// (Was: checkToken looked the token text up within its first line only,\n5\t// which fails for any token that spans lines. Fixed by checking the text\n6\t// across the joined lines.)\n7\timport nelumbo.strings\n8\t\n9\tString a\n10\t\n11\ta = \"abc\n12\ta = \"x\" ?
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "1\t// Regression test for the same checkToken fix as multiline-string-assert.nl:\n2\t// a VALID string that continues on the next line must simply answer the\n3\t// query, also with java -ea. (Was: StringIndexOutOfBoundsException, because\n4\t// the token text was looked up within its first line only.)\n5\timport nelumbo.strings\n6\t\n7\tString a\n8\t\n9\ta = \"eerste regel\n10\ttweede regel\" ? [(a=\"eerste regel\n11\ttweede regel\")][..]\n12\t\n13\t/* Een blokcommentaar over meerde
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "1\t// Bug: a conditional expression whose condition and branch share a variable crashes\n2\t// with a NullPointerException instead of answering the query.\n3\t// Also check both conditional branches, the reversed comparison, and ground cases.\n4\timport nelumbo.integers\n5\t\n6\tInteger a\n7\t\n8\t(a<0 then a else 2)=-1 ? [(a=-1)][(a=0),..]\n9\t(a<0 then 2 else a)=3  ? [(a=3)][(a=0),..]\n10\t(a>0 then a else 2)=1  ? [(a=1)][(a=0),..]\n11\t\n12\t(-1<0 then -1 else 2)=-1 ? [()][]\n13\t
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "1\t// Regression test (fixed 2026-11-19; was bugs/operator-split-combining-marks-npe.nl).\n2\t// An operator token ending in two combining marks must give a parse error,\n3\t// not a NullPointerException when the parser splits the token. (Was:\n4\t// TokenType.of returned null for the split-off remainder, because a\n5\t// combining mark is not a valid token on its own. Fixed by mapping such\n6\t// remainders to ERROR tokens.)\n7\tJ<͍͍", "note": "<system>7 lines read from file startin
+```
+
+</details>
+
+## A: []
+
+Er is één afwijking gevonden: de then-else-repro staat wel op de juiste plek met `@RepeatedTest(10)`, maar zijn kop begint nog met `// Bug:` in plaats van de verplichte regressiekop. Ik loop de rest nog af voordat ik een definitief oordeel geef.
+
+### A: [] (tool calls)
+
+**Tool: Read**
+- `path`: /home/skimi/DevAI/nelumbo/src/main/resources/org/modelingvalue/nelumbo/bugs/query-without-expectation-glues-next-list.nl
+
+### A: [] (tool calls)
+
+**Tool: Read**
+- `path`: /home/skimi/DevAI/nelumbo/src/test/java/org/modelingvalue/nelumbo/test/RegressionTest.java
+- `line_offset`: 45
+- `n_lines`: 50
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: python3 - <<'PY'
+from pathlib import Path
+import re
+bugs={p.name for p in Path('src/main/resources/org/modelingvalue/nelumbo/bugs').glob('*.nl')}
+text=Path('src/test/java/org/modelingvalue/nelumbo/tes...
+- `cwd`: /home/skimi/DevAI/nelumbo
+
+### A: [] (tool calls)
+
+**Tool: Glob**
+- `path`: /home/skimi/DevAI/nelumbo
+- `pattern`: **/{UFindClasspathTest,NelumboSemanticDamagerRepairerTest}.java
+- `head_limit`: 20
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "45\t        kb.setReverseOrder(env(\"REVERSE_NELUMBO\", false));\n46\t        kb.setRandomOrder(env(\"RANDOM_NELUMBO\", true));\n47\t        kb.setTrace(env(\"TRACE_NELUMBO\", false));\n48\t    }\n49\t\n50\t    @RepeatedTest(10)\n51\t    public void literalTypeHolePatternMerge() {\n52\t        testResource(\"literal-type-hole-pattern-merge.nl\");\n53\t    }\n54\t\n55\t    @RepeatedTest(10)\n56\t    public void genericStructNestedEqualityBinding() {\n57\t        testResource(\"generic
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "1\t// Bug: a query without an expected result consumes the next query when that\n2\t// one starts with '['. The next line is read as the query's BINDING and then\n3\t// rejected (\"Unexpected token '1', expected '(',']','..'\"), so the first\n4\t// query is lost. Both queries are fine on their own, in the reverse order,\n5\t// or when the first query carries an expected result (so this repro must\n6\t// keep the first query bare: that is exactly the trigger).\n7\timport nelumbo.colle
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "bugresources: 20 KnownBugs-verwijzingen: 20 KnownBug-annotaties: 20\nzonder testverwijzing: []\nverwijzing zonder resource: []\n", "durationMs": 16}
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "lsp/server/src/test/java/org/modelingvalue/nelumbo/lsp/UFindClasspathTest.java\nlsp/plugins/eclipse/src/test/java/org/modelingvalue/nelumbo/lsp/eclipse/NelumboSemanticDamagerRepairerTest.java", "durationMs": 10}
+```
+
+</details>
+
+## A: []
+
+**Nee, nog niet helemaal.** De hoofdindeling klopt, maar ik heb één echte formaatfout en twee kleine documentatiepunten gevonden.
+
+**Wat al goed is:**
+
+- Alle **20 bugresources** hebben exact één bijbehorende `@KnownBug`-test; er ontbreken geen verwijzingen.
+- De single-hole-crash staat weer onder `bugs/` met de oorspronkelijke repro en `@KnownBug`.
+- B-006, B-045, de fuzz-fix en B-058 staan onder `tests/` met `@RepeatedTest(10)`.
+- De LSP-fixes hebben gewone JUnit-tests in hun eigen modules. Dat past bij niet-`.nl`-code.
+- De volledige testsuite is groen.
+
+**Wat nog niet klopt:**
+
+1. **De then-else-resource heeft de verkeerde kop.**  
+   `src/main/resources/org/modelingvalue/nelumbo/tests/then-else-shared-variable-npe.nl:1` begint met `// Bug:`. Volgens `CLAUDE.md:289` moet een gepromoveerde repro beginnen met:
+
+   ```text
+   // Regression test (fixed 2026-11-20; was bugs/then-else-shared-variable-npe.nl).
+   ```
+
+2. **De historische telling in `KnownBugsTest` is niet bijgewerkt.**  
+   `src/test/java/org/modelingvalue/nelumbo/test/KnownBugsTest.java:32` zegt nog “twenty-three promoted so far” en beschrijft onze latere promoties niet. Dit is geen functionele fout, maar wel verouderde documentatie.
+
+3. **Eén `.nl`-commentaarblok is nog Nederlandstalig.**  
+   `src/main/resources/org/modelingvalue/nelumbo/tests/multiline-string-spanning-lines.nl:13-15` zou volgens onze afspraken en de omringende codestijl in het Engels moeten.
+
+De `werkplaats/`-verslagen zijn bewust ons eigen B1-onderzoeks- en ontwerpformat; die zijn geen vervanging voor het harnas van de makers.
+
+**Conclusie: functioneel is de indeling goed, maar formeel is het nog niet helemaal af.** Ik adviseer een kleine opruim-PR voor deze drie punten.
+
+## A: []
+
+Ik maak een kleine opruim-branch van de huidige `develop`, corrigeer de drie punten en draai daarna opnieuw de volledige JUnit-suite en het CLI-harnas. Daarna push ik de branch voor een PR.
+
+### A: [] (tool calls)
+
+**Tool: TodoList**
+- `todos`: [{'title': 'Nieuwe formaat-branch van develop maken', 'status': 'in_progress'}, {'title': 'Drie formaat- en documentatiepunten corrigeren', 'status': 'pending'}, {'title': 'Formaatregels en volledige ...
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "Todo list updated.\nCurrent todo list:\n  [in_progress] Nieuwe formaat-branch van develop maken\n  [pending] Drie formaat- en documentatiepunten corrigeren\n  [pending] Formaatregels en volledige tests verifiëren\n  [pending] Transcripten bijwerken en branch pushen\n\nEnsure that you continue to use the todo list to track progress. Mark tasks done immediately after finishing them, and keep exactly one task in_progress when work is underway.", "durationMs": 0}
+```
+
+</details>
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: git fetch origin && git status --short --branch && git switch -c aiworkbench/fix-regression-test-format origin/develop && git status --short --branch
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 120
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: git log --oneline --follow -- src/main/resources/org/modelingvalue/nelumbo/tests/literal-type-hole-pattern-merge.nl && git show upstream/develop:src/test/java/org/modelingvalue/nelumbo/test/KnownBugsT...
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 60
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "## aiworkbench/document-single-hole-crash...origin/aiworkbench/document-single-hole-crash\n?? scripts/\nSwitched to a new branch 'aiworkbench/fix-regression-test-format'\nbranch 'aiworkbench/fix-regression-test-format' set up to track 'origin/develop'.\n## aiworkbench/fix-regression-test-format...origin/develop\n?? scripts/\n", "durationMs": 564}
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "6d43395e Literal constructors: fix pattern merge, add Vectors and Expression interpreter projects\n27\t\n28\t// The known-bug (xfail) suite. Every method runs a red-by-design .nl repro\n29\t// from src/main/resources/org/modelingvalue/nelumbo/bugs/ whose query\n30\t// expectations state the CORRECT behavior. While the bug exists the method is\n31\t// ABORTED (grey); once fixed it FAILS with \"KNOWN BUG APPEARS FIXED\" - then\n32\t// remove the @KnownBug and promote the method to Regr
+```
+
+</details>
+
+### A: [] (tool calls)
+
+**Tool: TodoList**
+- `todos`: [{'title': 'Nieuwe formaat-branch van develop maken', 'status': 'done'}, {'title': 'Drie formaat- en documentatiepunten corrigeren', 'status': 'in_progress'}, {'title': 'Formaatregels en volledige tes...
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "Todo list updated.\nCurrent todo list:\n  [done] Nieuwe formaat-branch van develop maken\n  [in_progress] Drie formaat- en documentatiepunten corrigeren\n  [pending] Formaatregels en volledige tests verifiëren\n  [pending] Transcripten bijwerken en branch pushen\n\nEnsure that you continue to use the todo list to track progress. Mark tasks done immediately after finishing them, and keep exactly one task in_progress when work is underway.", "durationMs": 0}
+```
+
+</details>
+
+### A: [] (tool calls)
+
+**Tool: Read**
+- `path`: /home/skimi/DevAI/nelumbo/src/main/resources/org/modelingvalue/nelumbo/tests/then-else-shared-variable-npe.nl
+
+### A: [] (tool calls)
+
+**Tool: Read**
+- `path`: /home/skimi/DevAI/nelumbo/src/test/java/org/modelingvalue/nelumbo/test/KnownBugsTest.java
+- `line_offset`: 28
+- `n_lines`: 65
+
+### A: [] (tool calls)
+
+**Tool: Read**
+- `path`: /home/skimi/DevAI/nelumbo/src/main/resources/org/modelingvalue/nelumbo/tests/multiline-string-spanning-lines.nl
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "28\t// The known-bug (xfail) suite. Every method runs a red-by-design .nl repro\n29\t// from src/main/resources/org/modelingvalue/nelumbo/bugs/ whose query\n30\t// expectations state the CORRECT behavior. While the bug exists the method is\n31\t// ABORTED (grey); once fixed it FAILS with \"KNOWN BUG APPEARS FIXED\" - then\n32\t// remove the @KnownBug and promote the method to RegressionTest (twenty-three\n33\t// promoted so far: two on 2026-09-11, three on 2026-09-24, four on 2026-09
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "1\t// Regression test for the same checkToken fix as multiline-string-assert.nl:\n2\t// a VALID string that continues on the next line must simply answer the\n3\t// query, also with java -ea. (Was: StringIndexOutOfBoundsException, because\n4\t// the token text was looked up within its first line only.)\n5\timport nelumbo.strings\n6\t\n7\tString a\n8\t\n9\ta = \"eerste regel\n10\ttweede regel\" ? [(a=\"eerste regel\n11\ttweede regel\")][..]\n12\t\n13\t/* Een blokcommentaar over meerde
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "1\t// Bug: a conditional expression whose condition and branch share a variable crashes\n2\t// with a NullPointerException instead of answering the query.\n3\t// Also check both conditional branches, the reversed comparison, and ground cases.\n4\timport nelumbo.integers\n5\t\n6\tInteger a\n7\t\n8\t(a<0 then a else 2)=-1 ? [(a=-1)][(a=0),..]\n9\t(a<0 then 2 else a)=3  ? [(a=3)][(a=0),..]\n10\t(a>0 then a else 2)=1  ? [(a=1)][(a=0),..]\n11\t\n12\t(-1<0 then -1 else 2)=-1 ? [()][]\n13\t
+```
+
+</details>
+
+## A: []
+
+De telling is controleerbaar: de makers hadden 23 promoties gedocumenteerd en deze reeks voegt daar vier aan toe. De teruggedraaide single-hole-promotie telt dus niet mee; het nieuwe totaal is 27.
+
+### A: [] (tool calls)
+
+**Tool: Edit**
+- `path`: /home/skimi/DevAI/nelumbo/src/main/resources/org/modelingvalue/nelumbo/tests/then-else-shared-variable-npe.nl
+- `old_string`: // Bug: a conditional expression whose condition and branch share a variable crashes
+// with a NullPointerException instead of answering the query.
+- `new_string`: // Regression test (fixed 2026-11-20; was bugs/then-else-shared-variable-npe.nl).
+// A conditional expression whose condition and branch share a variable must answer
+// instead of throwing a NullPoint...
+
+### A: [] (tool calls)
+
+**Tool: Edit**
+- `path`: /home/skimi/DevAI/nelumbo/src/test/java/org/modelingvalue/nelumbo/test/KnownBugsTest.java
+- `old_string`: RegressionTest (twenty-three
+- `new_string`: RegressionTest (twenty-seven
+
+### A: [] (tool calls)
+
+**Tool: Edit**
+- `path`: /home/skimi/DevAI/nelumbo/src/main/resources/org/modelingvalue/nelumbo/tests/multiline-string-spanning-lines.nl
+- `old_string`: /* Een blokcommentaar over meerdere regels hoort bij de IN_LINE_COMMENT-
+   uitsluiting in checkToken (PIT liet zien dat die tak zonder zo'n geval
+   ongetest was). Ook daarna moet een gewone query ge...
+- `new_string`: /* A block comment spanning lines exercises the IN_LINE_COMMENT exclusion in
+   checkToken (PIT showed that this branch otherwise had no coverage). The query
+   afterwards must still answer normally. ...
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "Replaced 1 occurrence in /home/skimi/DevAI/nelumbo/src/main/resources/org/modelingvalue/nelumbo/tests/then-else-shared-variable-npe.nl", "durationMs": 1}
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "Replaced 1 occurrence in /home/skimi/DevAI/nelumbo/src/main/resources/org/modelingvalue/nelumbo/tests/multiline-string-spanning-lines.nl", "durationMs": 1}
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "Replaced 1 occurrence in /home/skimi/DevAI/nelumbo/src/test/java/org/modelingvalue/nelumbo/test/KnownBugsTest.java", "durationMs": 1}
+```
+
+</details>
+
+### A: [] (tool calls)
+
+**Tool: Read**
+- `path`: /home/skimi/DevAI/nelumbo/src/test/java/org/modelingvalue/nelumbo/test/KnownBugsTest.java
+- `line_offset`: 74
+- `n_lines`: 20
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "74\t// alternation-option-identity (the keep flag is passed through\n75\t// SequencePattern.args now; `struct` too) - no pattern repro is left.\n76\t// Promoted on 2026-11-11, when the `struct` functor modifier replaced user\n77\t// `:: Literal` types: literal-type-in-intersection-hole and\n78\t// literal-binding-expectation-unchecked.\n79\t// Removed on 2026-11-20, not promoted: single-unique-hole-not-closed. A unique\n80\t// hole is unique per combination of the other type holes, s
+```
+
+</details>
+
+### A: [] (tool calls)
+
+**Tool: Edit**
+- `path`: /home/skimi/DevAI/nelumbo/src/test/java/org/modelingvalue/nelumbo/test/KnownBugsTest.java
+- `old_string`: // open-set-intersection-closed (an intersection is closed only when every
+// element of a closed operand is listed by the other one).
+//
+// Findings WITHOUT an .nl repro
+- `new_string`: // open-set-intersection-closed (an intersection is closed only when every
+// element of a closed operand is listed by the other one).
+// Promoted on 2026-11-19: generic-struct-nested-equality-binding...
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "Replaced 1 occurrence in /home/skimi/DevAI/nelumbo/src/test/java/org/modelingvalue/nelumbo/test/KnownBugsTest.java", "durationMs": 1}
+```
+
+</details>
+
+### A: [] (tool calls)
+
+**Tool: TodoList**
+- `todos`: [{'title': 'Nieuwe formaat-branch van develop maken', 'status': 'done'}, {'title': 'Drie formaat- en documentatiepunten corrigeren', 'status': 'done'}, {'title': 'Formaatregels en volledige tests veri...
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "Todo list updated.\nCurrent todo list:\n  [done] Nieuwe formaat-branch van develop maken\n  [done] Drie formaat- en documentatiepunten corrigeren\n  [in_progress] Formaatregels en volledige tests verifiëren\n  [pending] Transcripten bijwerken en branch pushen\n\nEnsure that you continue to use the todo list to track progress. Mark tasks done immediately after finishing them, and keep exactly one task in_progress when work is underway.", "durationMs": 0}
+```
+
+</details>
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: git diff --check && python3 - <<'PY'
+from pathlib import Path
+import re
+p=Path('src/main/resources/org/modelingvalue/nelumbo/tests/then-else-shared-variable-npe.nl')
+assert p.read_text().splitlines()[...
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 60
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "Formaatcontrole: regressiekop correct; 20 bugresources gekoppeld aan 20 @KnownBug-tests; telling 27 gedocumenteerd.\n .../modelingvalue/nelumbo/tests/multiline-string-spanning-lines.nl  | 6 +++---\n .../modelingvalue/nelumbo/tests/then-else-shared-variable-npe.nl    | 5 +++--\n src/test/java/org/modelingvalue/nelumbo/test/KnownBugsTest.java     | 5 ++++-\n 3 files changed, 10 insertions(+), 6 deletions(-)\ndiff --git a/src/main/resources/org/modelingvalue/nelumbo/tests/multiline-stri
+```
+
+</details>
+
+## A: []
+
+De statische formaatcontrole is groen: de verplichte kop klopt en alle 20 bekende bugs blijven correct gekoppeld. Ik commit deze drie kleine wijzigingen en test daarna exact die commit in twee aparte werkbomen.
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: git add -- src/main/resources/org/modelingvalue/nelumbo/tests/then-else-shared-variable-npe.nl src/main/resources/org/modelingvalue/nelumbo/tests/multiline-string-spanning-lines.nl src/test/java/org/m...
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 120
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "[aiworkbench/fix-regression-test-format df210c42] test: align regression repros with project format\n 3 files changed, 10 insertions(+), 6 deletions(-)\n## aiworkbench/fix-regression-test-format...origin/develop [ahead 1]\n?? scripts/\ndf210c42 test: align regression repros with project format\n", "durationMs": 101}
+```
+
+</details>
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: set -e; WT=/home/skimi/DevAI/nelumbo-format-cli; test ! -e "$WT"; git worktree add --detach "$WT" HEAD; git -C "$WT" rev-parse HEAD
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 120
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "Preparing worktree (detached HEAD df210c42)\nHEAD is now at df210c42 test: align regression repros with project format\ndf210c42b3bcc608b6075be1080c763d01155ef9\n", "durationMs": 89}
+```
+
+</details>
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: export PATH="$HOME/.local/bin:$PATH"; export GRADLE_OPTS="-Xmx1g -Dfile.encoding=UTF-8"; ./gradlew --no-daemon cleanTest test --continue --console=plain
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 1800
+- `run_in_background`: True
+- `description`: Volledige JUnit-suite voor regressieformaat-commit
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: export PATH="$HOME/.local/bin:$PATH"; export GRADLE_OPTS="-Xmx1g -Dfile.encoding=UTF-8"; ./gradlew --no-daemon :cli:cliJar --console=plain && ./run-all-tests-with-CLI
+- `cwd`: /home/skimi/DevAI/nelumbo-format-cli
+- `timeout`: 1200
+- `run_in_background`: True
+- `description`: Volledig CLI-harnas voor regressieformaat-commit
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "task_id: bash-at2nyscb\npid: 2580349\ndescription: Volledige JUnit-suite voor regressieformaat-commit\nstatus: running\nautomatic_notification: true\nnext_step: The completion arrives automatically in a later turn — do NOT wait, poll, or call TaskOutput on it; continue with your current work.\nnext_step: Use TaskStop only if the task must be cancelled.\nhuman_shell_hint: The task is visible in the background-task panel.", "durationMs": 5}
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "task_id: bash-s66yw4h0\npid: 2580352\ndescription: Volledig CLI-harnas voor regressieformaat-commit\nstatus: running\nautomatic_notification: true\nnext_step: The completion arrives automatically in a later turn — do NOT wait, poll, or call TaskOutput on it; continue with your current work.\nnext_step: Use TaskStop only if the task must be cancelled.\nhuman_shell_hint: The task is visible in the background-task panel.", "durationMs": 3}
+```
+
+</details>
+
+## A: []
+
+De twee testruns draaien op exact commit `df210c42`, elk in een eigen werkboom. Ondertussen werk ik de ontwerp-historie bij; de transcripten zijn uitgesloten van de test- en documentatiebundels.
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: python3 - <<'PY'
+from pathlib import Path
+import gzip
+import os
+import shutil
+import subprocess
+import uuid
+
+wire = Path('/home/skimi/.kimi-code/sessions/wd_devai_4bb0f3727623/session_c11ab535-5c99-4f...
+- `cwd`: /home/skimi/DevAI
+- `timeout`: 300
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "3753 gebeurtenissen → /home/skimi/DevAI/nelumbo/build/transcript-1c290db94f174d9b8a7b9b3007b03df8/20261120-2120-nelumbo-spotbugs-triage-kimi.jsonl.gz\nLeesbare .md: zcat /home/skimi/DevAI/nelumbo/build/transcript-1c290db94f174d9b8a7b9b3007b03df8/20261120-2120-nelumbo-spotbugs-triage-kimi.jsonl.gz > /tmp/bus.jsonl && python3 scripts/save-transcript.py /tmp/bus.jsonl --no-jsonl\nJSONL copy:  /home/skimi/DevAI/nelumbo/docs/transcripts/20261120-2020-nelumbo-spotbugs-triage.jsonl.gz (0.3 
+```
+
+</details>
+
+### A: [] (tool calls)
+
+**Tool: WaitFor**
+- `task_id`: bash-s66yw4h0
+- `timeout`: 90
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "wait_status: completed\ntask_id: bash-s66yw4h0\nwaited_ms: 77993\ntimeout_ms: 90000\n\n[finished]\nWall time: 93.985 seconds\ntask_id: bash-s66yw4h0\ndescription: Volledig CLI-harnas voor regressieformaat-commit\nstatus: completed\ndetached: true\ntimeout_ms: 1200000\nkind: process\ncommand: export PATH=\"$HOME/.local/bin:$PATH\"; export GRADLE_OPTS=\"-Xmx1g -Dfile.encoding=UTF-8\"; ./gradlew --no-daemon :cli:cliJar --console=plain && ./run-all-tests-with-CLI\npid: 2580352\nexit_code
+```
+
+</details>
+
+## A: []
+
+Het CLI-harnas is onveranderd: **20 bekende bugs**, geen onverwachte extra pass of fail. Ik ruim de tijdelijke CLI-werkboom op; alleen de volledige JUnit-suite loopt nog.
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: git -C /home/skimi/DevAI/nelumbo-format-cli status --short && git worktree remove /home/skimi/DevAI/nelumbo-format-cli && git status --short --branch && git diff --stat
+- `cwd`: /home/skimi/DevAI/nelumbo
+- `timeout`: 120
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "## aiworkbench/fix-regression-test-format...origin/develop [ahead 1]\n M docs/transcripts/20261120-1934-nelumbo-spotbugs-triage.jsonl.gz\n M docs/transcripts/20261120-1934-nelumbo-spotbugs-triage.md\n M docs/transcripts/20261120-1934-nelumbo-spotbugs-triage.observations.json\n?? scripts/\n .../20261120-1934-nelumbo-spotbugs-triage.jsonl.gz |  Bin 326709 -> 339887 bytes\n .../20261120-1934-nelumbo-spotbugs-triage.md       | 1005 ++++++++++++++++++++\n ...-1934-nelumbo-spotbugs-triage.
+```
+
+</details>
+
+## A: []
+
+De drie correcties zijn vastgelegd in commit `df210c42`.
+
+- De verplichte regressiekop is gecorrigeerd.
+- De promotiehistorie staat nu op 27 en bevat de vier nieuwe promoties.
+- Het `.nl`-commentaar is in het Engels.
+- De statische koppeling tussen 20 bugresources en 20 `@KnownBug`-tests is groen.
+- Het volledige CLI-harnas blijft correct op **20 bekende bugs** staan.
+
+De volledige JUnit-suite loopt nog. Zodra die groen is, commit ik de verversde transcripten en push ik de branch voor de PR.
+
+## A: []
+
+De volledige JUnit-suite is klaar. Ik controleer de einduitslag en de XML-telling; daarna ververs ik de transcripten met dit resultaat en push ik de branch.
+
+### A: [] (tool calls)
+
+**Tool: Read**
+- `path`: /home/skimi/.kimi-code/sessions/wd_devai_4bb0f3727623/session_c11ab535-5c99-4fda-a0f2-1670bc538a1b/agents/main/tasks/bash-at2nyscb/output.log
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: python3 - <<'PY'
+from pathlib import Path
+import xml.etree.ElementTree as ET
+files=list(Path('.').glob('**/build/test-results/test/TEST-*.xml'))
+roots=[ET.parse(p).getroot() for p in files]
+print('bes...
+- `cwd`: /home/skimi/DevAI/nelumbo
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "1\tTo honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.\n2\tDaemon will be stopped at the end of the build \n3\tGradle: inEclipse=null, useLocalImmutables=false\n4\t\n5\t> Configure project :\n6\t           9 + mvg: the repo at /home/skimi/DevAI/nelumbo/.git/config is not an MVG repo: found ssh://forgejo/st
+```
+
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "bestanden: 55\n{'tests': 1312, 'failures': 0, 'errors': 0, 'skipped': 23}\ntestklassen: 55\n## aiworkbench/fix-regression-test-format...origin/develop [ahead 1]\n M docs/transcripts/20261120-1934-nelumbo-spotbugs-triage.jsonl.gz\n M docs/transcripts/20261120-1934-nelumbo-spotbugs-triage.md\n M docs/transcripts/20261120-1934-nelumbo-spotbugs-triage.observations.json\n?? scripts/\n", "durationMs": 40}
+```
+
+</details>
+
+## A: []
+
+Ook deze commit is volledig groen: **1.312 tests, 0 mislukt, 0 fouten en 23 overgeslagen**, in 14 min 41 s. Het CLI-harnas was al onveranderd goed met 20 bekende bugs. Nu volgen alleen de laatste transcriptverversing en de push.
+
+### A: [] (tool calls)
+
+**Tool: TodoList**
+- `todos`: [{'title': 'Nieuwe formaat-branch van develop maken', 'status': 'done'}, {'title': 'Drie formaat- en documentatiepunten corrigeren', 'status': 'done'}, {'title': 'Formaatregels en volledige tests veri...
+
+<details><summary>Tool result</summary>
+
+```
+{"output": "Todo list updated.\nCurrent todo list:\n  [done] Nieuwe formaat-branch van develop maken\n  [done] Drie formaat- en documentatiepunten corrigeren\n  [done] Formaatregels en volledige tests verifiëren\n  [in_progress] Transcripten bijwerken en branch pushen\n\nEnsure that you continue to use the todo list to track progress. Mark tasks done immediately after finishing them, and keep exactly one task in_progress when work is underway.", "durationMs": 1}
+```
+
+</details>
+
+### A: [] (tool calls)
+
+**Tool: Bash**
+- `command`: python3 - <<'PY'
+from pathlib import Path
+import gzip
+import os
+import shutil
+import subprocess
+import uuid
+
+wire = Path('/home/skimi/.kimi-code/sessions/wd_devai_4bb0f3727623/session_c11ab535-5c99-4f...
+- `cwd`: /home/skimi/DevAI
+- `timeout`: 300

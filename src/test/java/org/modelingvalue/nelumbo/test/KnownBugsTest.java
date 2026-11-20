@@ -29,7 +29,7 @@ import org.modelingvalue.nelumbo.tools.NelumboEvaluator.EvalResult;
 // from src/main/resources/org/modelingvalue/nelumbo/bugs/ whose query
 // expectations state the CORRECT behavior. While the bug exists the method is
 // ABORTED (grey); once fixed it FAILS with "KNOWN BUG APPEARS FIXED" - then
-// remove the @KnownBug and promote the method to RegressionTest (twenty-three
+// remove the @KnownBug and promote the method to RegressionTest (twenty-seven
 // promoted so far: two on 2026-09-11, three on 2026-09-24, four on 2026-09-25,
 // one on 2026-10-02, five on 2026-10-06, on 2026-10-18 one merged from
 // three unbound-lookup repros whose remaining expectations were wrong: a
@@ -82,6 +82,9 @@ import org.modelingvalue.nelumbo.tools.NelumboEvaluator.EvalResult;
 // (NelumboTest.uniqueHoleNeedsAnotherHole). Promoted the same day:
 // open-set-intersection-closed (an intersection is closed only when every
 // element of a closed operand is listed by the other one).
+// Promoted on 2026-11-19: generic-struct-nested-equality-binding,
+// multiline-string-assert and operator-split-combining-marks-npe; on 2026-11-20:
+// then-else-shared-variable-npe.
 //
 // Findings WITHOUT an .nl repro (from the 2026-09-07 review; kept here so
 // they are not lost - they cannot be tested from this suite):

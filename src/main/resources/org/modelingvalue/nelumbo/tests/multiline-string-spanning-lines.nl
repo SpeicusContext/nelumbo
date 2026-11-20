@@ -10,7 +10,7 @@ a = "eerste regel
 tweede regel" ? [(a="eerste regel
 tweede regel")][..]
 
-/* Een blokcommentaar over meerdere regels hoort bij de IN_LINE_COMMENT-
-   uitsluiting in checkToken (PIT liet zien dat die tak zonder zo'n geval
-   ongetest was). Ook daarna moet een gewone query gewoon antwoorden. */
+/* A block comment spanning lines exercises the IN_LINE_COMMENT exclusion in
+   checkToken (PIT showed that this branch otherwise had no coverage). The query
+   afterwards must still answer normally. */
 a = "x" ? [(a="x")][..]
