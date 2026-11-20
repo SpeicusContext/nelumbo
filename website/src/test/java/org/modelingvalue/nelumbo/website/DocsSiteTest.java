@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.InputStream;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -226,6 +227,14 @@ class DocsSiteTest {
         String page = site().page("/docs/reference/lang/visibility.html").orElseThrow();
         assertTrue(page.contains("<pre><code class=\"language-nelumbo\"><span class=\"nl-type\">Integer</span> <span class=\"nl-variable\">n</span>"), page);
         assertTrue(page.contains("<pre><code class=\"language-text\">Integer n"), "a text block stays plain: " + page);
+    }
+
+    @Test
+    void sessionTranscriptsAreNotBundled() throws Exception {
+        try (InputStream in = DocsSiteTest.class.getResourceAsStream(DocsSite.RESOURCE_ROOT + "index.txt")) {
+            String index = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertTrue(index.lines().noneMatch(path -> path.startsWith("transcripts/")), index);
+        }
     }
 
     @Test
