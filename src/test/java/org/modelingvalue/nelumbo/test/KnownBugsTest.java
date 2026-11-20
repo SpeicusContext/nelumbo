@@ -170,12 +170,6 @@ public class KnownBugsTest extends NelumboTestBase {
         bugResource("nested-argument-variable-not-navigated.nl");
     }
 
-    @KnownBug("conditional expression (c then x else y) whose condition and branch share a variable NPEs")
-    @Test
-    public void thenElseSharedVariableNpe() {
-        bugResource("then-else-shared-variable-npe.nl");
-    }
-
     // ==== stdlib: numbers / strings / collections / datetime ====
 
     @KnownBug("normalize() keeps negative denominators: -2 > 0 inferred")
