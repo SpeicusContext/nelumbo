@@ -150,6 +150,12 @@ public class KnownBugsTest extends NelumboTestBase {
         bugResource("comment-after-operator.nl");
     }
 
+    @KnownBug("single-hole functor (Cell ::= <Integer>) makes the parser NPE on every later Integer expression")
+    @Test
+    public void singleHoleFunctorParserNpe() {
+        bugResource("single-hole-functor-parser-npe.nl");
+    }
+
     // the correct outcome is a parse error, which bugResource (a clean run) cannot express
     @KnownBug("unquoted = or != in a functor alternative after a line break overflows the parser stack instead of a parse error")
     @Test

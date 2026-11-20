@@ -17,7 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.List;
 
 import org.junit.jupiter.api.RepeatedTest;
@@ -71,30 +70,6 @@ public class RegressionTest extends NelumboTestBase {
                 RegressionTest.class.getResourceAsStream(NelumboConstants.NELUMBO_TESTS + name).readAllBytes());
         EvalResult result = evaluate(source, name, 60_000);
         assertTrue(!result.diagnostics().isEmpty(), "diagnostics: " + result.diagnostics());
-    }
-
-    @RepeatedTest(10)
-    public void singleHoleFunctorDiagnostic() throws IOException {
-        String name = "single-hole-functor-parser-npe.nl";
-        try (InputStream input = RegressionTest.class.getResourceAsStream(NelumboConstants.NELUMBO_TESTS + name)) {
-            String source = new String(input.readAllBytes());
-            EvalResult result = evaluate(source, name, 60_000);
-            assertTrue(result.diagnostics().stream().anyMatch(d -> d.message().contains("only a type hole")),
-                    () -> "diagnostics: " + result.diagnostics());
-
-            String validAlternative = source + """
-
-                    Integer ::= num(<Cell>)
-                    Integer v
-                    num(blank)=v <=> v=0
-                    1+1=v ? [(v=2)][..]
-                    num(blank)=v ? [(v=0)][..]
-                    """;
-            EvalResult valid = evaluate(validAlternative, "single-hole-valid-alternative.nl", 60_000);
-            assertEquals(2, valid.queries().size(), "queries: " + valid.queries());
-            assertTrue(valid.queries().stream().allMatch(q -> Boolean.TRUE.equals(q.expectationMatched())),
-                    () -> "queries: " + valid.queries());
-        }
     }
 
     @RepeatedTest(10)

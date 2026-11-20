@@ -1,104 +1,172 @@
 # B-057 — een enkel typegat als functoralternatief veroorzaakt een parser-NPE
 
-**Status: getoetst en opgelost.**
+**Status: crash gereproduceerd en gedocumenteerd. Geen semantische fix gekozen.**
+De eerdere validatie is teruggedraaid en de repro staat weer bij de bekende bugs.
 
-## De fout
+## Korte melding
 
-`src/main/resources/org/modelingvalue/nelumbo/bugs/single-hole-functor-parser-npe.nl`
-bevatte onder meer:
+Een functoralternatief dat alleen uit een typegat bestaat, wordt bij de declaratie
+geaccepteerd. Een latere expressie laat de parser crashen met een
+`NullPointerException`. Dat is geen nette parsefout.
 
-```nl
-Cell :: Object
-Cell ::= blank, <Integer>
-Integer ::= num(<Cell>)
-
-1+1=v ? [(v=2)][..]
-num(blank)=v ? [(v=0)][..]
-num(3)=v ? [(v=3)][..]
-```
-
-De declaratie werd geaccepteerd. Daarna crashte de CLI met:
+De repro staat in:
 
 ```text
-NullPointerException: this.leftPrecedence is null
-  at org.modelingvalue.nelumbo.syntax.PatternResult.leftPrecedence
-  at org.modelingvalue.nelumbo.syntax.Parser.preParse
+src/main/resources/org/modelingvalue/nelumbo/bugs/single-hole-functor-parser-npe.nl
 ```
 
-De fout ontstond al tijdens een regel die `num(blank)` gebruikte, dus niet pas bij
-de laatste query.
+De kern is:
 
-## Oorzaak
+```nl
+import nelumbo.integers
 
-Een alternatief dat alleen uit een typegat bestaat, heeft geen tokenprefix.
-Daardoor heeft het geen complete prefixroute. Het alternatief krijgt wel een
+Cell    :: Object
+Cell    ::= blank, <Integer>
+Integer ::= num(<Cell>)
+Integer k, v
+
+num(blank)=v <=> v=0
+num(k)=v     <=> v=k
+
+1+1=v        ? [(v=2)][..]
+num(blank)=v ? [(v=0)][..]
+num(3)=v     ? [(v=3)][..]
+```
+
+## Feitelijk resultaat
+
+Na het terugdraaien van de validatie is de crash opnieuw deterministisch
+vastgelegd:
+
+```text
+Caused by: java.lang.NullPointerException:
+Cannot invoke "java.lang.Integer.intValue()" because "this.leftPrecedence" is null
+  at org.modelingvalue.nelumbo.syntax.PatternResult.leftPrecedence(PatternResult.java:104)
+  at org.modelingvalue.nelumbo.syntax.Parser.preParse(Parser.java:157)
+```
+
+De fout ontstaat al tijdens een regel die `num(blank)` gebruikt. De crash zit dus
+in de parser en niet alleen in de verwachting van de laatste query.
+
+## Technische oorzaak
+
+Het alternatief `<Integer>` heeft geen tokenprefix. In de huidige
+implementatie heeft het daardoor geen complete prefixroute. Er is wel een
 postfixroute, maar die kan zonder geldige precedence eindigen.
 
-De merge van parsestates kan dan `leftPrecedence == null` opleveren.
-`Parser.preParse` gebruikt die waarde daarna als een gewoon getal. Zo ontstaat de
-NPE in plaats van een parsefout.
+Bij het samenvoegen van parsestates kan `leftPrecedence == null` ontstaan.
+`PatternResult.leftPrecedence()` geeft een `int` terug. Java moet de ontbrekende
+`Integer` dus naar een gewoon getal omzetten. Dat kan niet en veroorzaakt de NPE
+in `Parser.preParse`.
 
-## Gekozen oplossing
+Een null-controle kan de uitzondering verbergen, maar beslist niet welke parse en
+welk resultaat daarna correct zijn.
 
-Een alternatief dat alleen uit een typegat bestaat is ongeldig en krijgt nu bij
-de declaratie deze foutmelding:
+## Wat de bestaande specificatie wel en niet zegt
+
+De bron laat twee mogelijke bedoelingen zien:
+
+- De oorspronkelijke repro accepteert als correcte uitkomst een werkende coercie
+  **of**, als een enkel typegat ongeldig is, een foutmelding bij de declaratie.
+- `docs/reference/lang/built-in-tokens.md:74-84` beschrijft typegaten die ook
+  complexe expressies kunnen bevatten. Er staat niet expliciet dat een enkel
+  typegat als compleet functoralternatief verboden is.
+- `CLAUDE.md:126` gebruikt `Cell ::= ".", <Integer>` in de geplande Sudoku-DSL.
+  Een algemeen verbod op het enkele typegat keurt ook dit alternatief af.
+- `CLAUDE.md:150-151` maakt onderscheid tussen `Function` en `Literal`. Een
+  technische omzetting die dit onderscheid verandert, is daarom geen neutrale
+  crashfix.
+
+Hiermee is de crash duidelijk, maar de bedoelde taalkeuze niet volledig
+vastgelegd. Die keuze kunnen we niet uit alleen een groene test afleiden.
+
+## Oplossingsroute 1 — het enkele typegat bij de declaratie afkeuren
+
+### Wat is geprobeerd
+
+In `Functor.createFunctor` werd een alternatief dat alleen uit een
+`NodeTypePattern` bestond niet geregistreerd. De declaratie kreeg deze melding:
 
 ```text
 A functor alternative cannot be only a type hole; add a token or another pattern
 ```
 
-De controle staat in
-`src/main/java/org/modelingvalue/nelumbo/lang/Functor.java` in `createFunctor`.
-Het ongeldige alternatief wordt niet geregistreerd. Andere alternatieven van
-dezelfde functor blijven behouden.
+Een regressietest controleerde de melding en controleerde ook dat het geldige
+alternatief `blank` daarna nog werkte.
 
-## Waarom geen nieuwe coerceerroute?
+### Resultaat
 
-Een enkel typegat kán geen zelfstandige route vormen zoals een operator die wel
-uit meerdere delen bestaat. Toevoegen van een nieuwe route veranderde niet alleen
-de crash in een ander gedrag, maar gaf ook verkeerde waardetypes. In een proef
-werd `2` een `{Cell,Function}` in plaats van een `Literal`.
+Deze route voorkomt de NPE en geeft een begrijpelijke fout op een vaste plek.
+De technische uitvoering is daarmee controleerbaar.
 
-Ook het zomaar kiezen van een standaardprecedence is geen oplossing: daarmee kan
-een ambigu patroon er geldig uitzien terwijl de parse onvolledig is. De repro liet
-een declaratiefout als een van de twee correcte uitkomsten toe. Die is hier de
-kleine en controleerbare oplossing.
+### Waarom deze route is teruggedraaid
 
-## Regressietest
+Dit is geen bewezen juiste oplossing, maar een nieuwe taalregel. Een vorm die
+eerst werd geaccepteerd, wordt nu verboden. Ook het door de makers genoemde
+Sudoku-alternatief `<Integer>` wordt afgewezen.
 
-De repro is verplaatst van `bugs/` naar `tests/`. Het bestand heeft nu bewust
-alleen de ongeldige declaratie, zodat het CLI-harnas de fout als verwachte fout
-kan beoordelen.
+De bestaande specificatie zegt onvoldoende duidelijk dat dit verbod de bedoeling
+is. Daarom blijft de crash gemeld, maar wordt deze validatie niet als fix
+aangeboden.
 
-`RegressionTest.singleHoleFunctorDiagnostic` controleert dat de uitvoer de
-specifieke melding `only a type hole` bevat. De oude `@KnownBug`-methode is uit
-`KnownBugsTest` verwijderd. De test gebruikt try-with-resources voor het
-resourcebestand en voegt daardoor zelf geen SpotBugs-waarschuwingen toe.
+## Oplossingsroute 2 — het enkele typegat door de parser laten ondersteunen
 
-Een tweede evaluatie in dezelfde test bewijst dat de geldige `blank`-route na
-de afgekeurde declaratie nog steeds `1+1=2` en `num(blank)=0` oplevert. Zo blijft
-niet alleen de crash weg, maar blijft ook het geldige alternatief werken.
+Hier betekent coercie: een waarde van bijvoorbeeld `Integer` als een `Cell`
+gebruiken, volgens de declaratie `Cell ::= <Integer>`.
 
-## Integratie met transcriptarchieven
+### Wat is geprobeerd
 
-De eerste volledige JUnit-suite faalde niet op de parserfix, maar op twee
-website-tests. De nieuwe transcriptarchieven in `docs/transcripts/` werden als
-gewone documentatie gebundeld en op interne links en codeblokken gecontroleerd.
+Binnen deze route zijn meerdere kleine proeven gedaan:
 
-Dat is niet de bedoeling: transcripten zijn ontwerp-historie, geen publieke
-website- of MCP-documentatie. `website/build.gradle.kts` en
-`mcp/build.gradle.kts` sluiten `transcripts/**` daarom nu uit. De archieven
-blijven gewoon in de repository. `DocsSiteTest` en `DocIndexTest` bewaken dat
-ze niet in de publieke indexen komen. De gerichte tests op beide modules zijn
-groen.
+1. **De bestaande postfixstart ook als prefixroute aanbieden.** De incomplete
+   postfixroute bleef actief en dezelfde NPE bleef mogelijk.
+2. **Alleen een complete prefixroute voor het enkele typegat maken.** Dit gaf
+   nog geen correcte coercie. De parser kon een incomplete overgang als geldig
+   resultaat aanbieden.
+3. **Bij het samenvoegen van parsestates een ontbrekende precedence als neutraal
+   behandelen.** Twee verschillende bekende precedences bleven daarbij ambigu.
+   De NPE verdween, maar waarden kregen het type `{Cell,Function}` in plaats van
+   `Literal`. Dit verandert de betekenis en is geen geldige fix.
+4. **Een overgang zonder precedence overslaan en opnieuw een prefixroute
+   aanbieden.** De NPE verdween opnieuw, maar de coercie werd niet correct
+   gekozen. In de proef werden `k` en `3` niet als een geldige `Cell` geaccepteerd.
 
-## Verificatie
+Een standaardprecedence verzinnen is geen afzonderlijke oplossing. Daarmee kan de
+NPE verdwijnen terwijl de parse nog steeds incompleet of ambigu is.
 
-- De volledige JUnit-suite is **BUILD SUCCESSFUL in 12 min 17 s**: 1.312 tests,
-  0 mislukt, 0 fouten en 23 overgeslagen.
-- De gerichte regressietest is groen.
-- Het volledige CLI-harnas daalt van 21 naar **20 bekende bugs**.
+### Waarom deze route geen fix heeft opgeleverd
+
+Sommige proeven nemen de crash weg, maar geen enkele bewijst de bedoelde
+coercie. Voor een echte oplossing moet eerst duidelijk zijn:
+
+- of het enkele typegat prefix, postfix of beide mag vormen;
+- welke precedence die route heeft;
+- wanneer het resultaat `Function`, `Literal` of een ander type moet zijn;
+- hoe literale waarden en variabelen als `Cell` moeten worden gebonden.
+
+Zonder die semantische specificatie zou een volgende codewijziging opnieuw een
+taalkeuze gokken. De experimentele parserwijzigingen zijn daarom verwijderd.
+
+## Besluit voor de makers
+
+Er zijn inderdaad **twee hoofdroutes**:
+
+1. **Declaratiefout:** een enkel typegat is ongeldig. Dan is validatie een
+   passende oplossing, maar moeten de makers ook het Sudoku-ontwerp aanpassen.
+2. **Werkende coercie:** een enkel typegat is geldig. Dan is een ontwerp voor de
+   parser- en typesemantiek nodig; alleen de NPE afvangen is niet voldoende.
+
+We bieden nu geen van beide routes als definitieve fix aan. De repro en de
+`@KnownBug`-registratie blijven behouden. Zo blijft de echte parsercrash zichtbaar
+zonder onbewezen taalgedrag in Nelumbo toe te voegen.
+
+## Verificatie van de terugdraaiing
+
+- De oorspronkelijke CLI-repro geeft opnieuw de exacte NPE hierboven.
+- De validatie in `Functor.createFunctor` en zijn regressietest zijn verwijderd.
+- De volledige repro en `@KnownBug`-methode zijn hersteld.
 - SpotBugs blijft op **302 bevindingen in 13 rapporten**, zonder extra
-  resource- of null-waarschuwingen van deze wijziging.
-- De tijdelijke diagnose-instrumentatie en de verworpen parse-experimenten zijn
-  niet in de fix achtergebleven.
+  waarschuwingen door deze terugdraaiing.
+- Het volledige CLI-harnas telt weer **20 bekende bugs**, inclusief deze crash.
+- De volledige JUnit-suite is **BUILD SUCCESSFUL in 15 min**: **1.312 tests,
+  0 mislukt, 0 fouten en 23 overgeslagen**.
