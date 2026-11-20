@@ -41,6 +41,7 @@ import org.modelingvalue.nelumbo.logic.InferContext;
 import org.modelingvalue.nelumbo.logic.NIs;
 import org.modelingvalue.nelumbo.logic.Predicate;
 import org.modelingvalue.nelumbo.logic.Rule;
+import org.modelingvalue.nelumbo.patterns.NodeTypePattern;
 import org.modelingvalue.nelumbo.patterns.Pattern;
 import org.modelingvalue.nelumbo.patterns.SequencePattern;
 import org.modelingvalue.nelumbo.patterns.TokenTextPattern;
@@ -246,18 +247,19 @@ public class Functor extends Node implements FunctorOrType {
         return resultType() + "::=" + pattern();
     }
 
-    public Node construct(List<AstElement> elements, Object[] args, ParseExceptionHandler handler, ParseContext ctx)
-            throws ParseException {
+    public Node construct(List<AstElement> elements, Object[] args, List<Variable> localVariables,
+            ParseExceptionHandler handler, ParseContext ctx) throws ParseException {
         Constructor<? extends Node> constructor = constructor();
         if (constructor != null) {
             try {
-                return constructor.newInstance(NodeInfo.of(this, elements), args);
+                return constructor.newInstance(NodeInfo.of(this, elements, localVariables), args);
             } catch (Exception e) {
                 handleException(elements, handler, e);
             }
         }
-        return Type.BOOLEAN.isAssignableFrom(resultType()) ? new Predicate(NodeInfo.of(this, elements), args)
-                : new Node(NodeInfo.of(this, elements), args);
+        return Type.BOOLEAN.isAssignableFrom(resultType())
+                ? new Predicate(NodeInfo.of(this, elements, localVariables), args)
+                : new Node(NodeInfo.of(this, elements, localVariables), args);
     }
 
     private void handleException(List<AstElement> elements, ParseExceptionHandler handler, Exception e)
@@ -316,12 +318,13 @@ public class Functor extends Node implements FunctorOrType {
         return r;
     }
 
-    public Object[] args(List<AstElement> elements, MutableMap<Variable, Type> typeArgs) {
+    public Object[] args(List<AstElement> elements, MutableMap<Variable, Type> typeArgs,
+            MutableList<Variable> localVariables) {
         Pattern pattern = pattern();
         MutableList<Object> args = MutableList.of(List.of());
-        int i = pattern.args(elements, 0, args, new boolean[1], this, typeArgs);
+        int i = pattern.args(elements, 0, args, new boolean[1], this, typeArgs, localVariables);
         if (i < 0) {
-            pattern.args(elements, 0, args, new boolean[1], this, typeArgs);
+            pattern.args(elements, 0, args, new boolean[1], this, typeArgs, localVariables);
             throw new IllegalArgumentException("Error during argument extraction for " + this + " with elements "
                     + elements + " and typeArgs " + typeArgs);
         }
@@ -376,6 +379,7 @@ public class Functor extends Node implements FunctorOrType {
                     Token t = (Token) e;
                     if (t == null || t.text().equals(",")) {
                         Pattern pattern = Pattern.pattern(pttrn);
+                        checkUniqueHoles(pattern, knowledgeBase);
                         pattern = pattern.setPresedence(precedence != null ? precedence : Integer.MIN_VALUE);
                         roots = createFunctor(type, roots, ast, clazz, pattern, local, struct, precedence,
                                 knowledgeBase, ctx);
@@ -415,6 +419,34 @@ public class Functor extends Node implements FunctorOrType {
         }
         activate(knowledgeBase, ctx);
         return this;
+    }
+
+    // A unique hole (<one T>) holds at most one value for each combination of the other type holes (the arguments the
+    // facts are indexed on; a token hole like <NAME> is not), so a functor with only that hole has nothing to be unique
+    // for: its facts were never closed, without any message.
+    private static void checkUniqueHoles(Pattern pattern, KnowledgeBase knowledgeBase) throws ParseException {
+        List<NodeTypePattern> holes = typeHoles(pattern, List.of());
+        if (holes.size() < 2) {
+            for (NodeTypePattern hole : holes) {
+                if (hole.unique()) {
+                    knowledgeBase.addException(new ParseException("Unique hole <one " + hole.nodeType()
+                            + "> needs at least 2 type holes in its functor: it has at most one value for each combination of the other holes.",
+                            hole));
+                }
+            }
+        }
+    }
+
+    private static List<NodeTypePattern> typeHoles(Pattern pattern, List<NodeTypePattern> holes) {
+        if (pattern instanceof NodeTypePattern hole) {
+            return holes.add(hole);
+        }
+        for (Node child : pattern.children()) {
+            if (child instanceof Pattern p) {
+                holes = typeHoles(p, holes);
+            }
+        }
+        return holes;
     }
 
     private void activate(KnowledgeBase knowledgeBase, ParseContext ctx) throws ParseException {
@@ -470,7 +502,7 @@ public class Functor extends Node implements FunctorOrType {
         nodFunctor.init(knowledgeBase, ctx, ConstructionReason.transforming);
         roots = new NList(List.of(), roots, nodFunctor);
         if (pattern instanceof TokenTextPattern && clazz != null) {
-            nodFunctor.construct(List.of(), new Object[0], knowledgeBase, ctx).init(knowledgeBase, ctx,
+            nodFunctor.construct(List.of(), new Object[0], List.of(), knowledgeBase, ctx).init(knowledgeBase, ctx,
                     ConstructionReason.parsing);
         }
         if (toLiteral) {
@@ -546,6 +578,8 @@ public class Functor extends Node implements FunctorOrType {
         assert nodVars.length == litVars.length;
         Object[] nodConsArgs = new Object[nodVars.length];
         Object[] litConsArgs = new Object[litVars.length];
+        List<Variable> nodLocalVars = List.of();
+        List<Variable> litLocalVars = List.of();
         for (int v = 0; v < nodVars.length; v++) {
             Type nodType = nodArgs.get(v);
             Type litType = litArgs.get(v);
@@ -553,9 +587,13 @@ public class Functor extends Node implements FunctorOrType {
             litVars[v] = new Variable(List.of(), false, litType, "l" + (v + 1));
             nodConsArgs[v] = nodVars[v];
             litConsArgs[v] = litVars[v];
+            if (Type.VARIABLE.isAssignableFrom(nodType)) {
+                nodLocalVars = nodLocalVars.add(nodVars[v]);
+                litLocalVars = litLocalVars.add(litVars[v]);
+            }
         }
-        Node nodNode = nodFunctor.construct(List.of(), nodConsArgs, knowledgeBase, ctx);
-        Node litNode = litFunctor.construct(List.of(), litConsArgs, knowledgeBase, ctx);
+        Node nodNode = nodFunctor.construct(List.of(), nodConsArgs, nodLocalVars, knowledgeBase, ctx);
+        Node litNode = litFunctor.construct(List.of(), litConsArgs, litLocalVars, knowledgeBase, ctx);
         boolean function = nodFunctor.isFunction();
         Type type = nodFunctor.resultType();
         Variable rigthVar = function ? new Variable(List.of(), false, type.nonFunction(), "r") : null;

@@ -214,8 +214,8 @@ public class Node extends StructImpl implements AstElement {
         return functorOrType();
     }
 
-    public List<Variable> localVars() {
-        return List.of();
+    public final List<Variable> localVars() {
+        return nodeInfo().localVariables();
     }
 
     private static final Context<RenderOptions> CURRENT_OPTIONS = Context.of(null);
@@ -458,7 +458,11 @@ public class Node extends StructImpl implements AstElement {
     }
 
     public final Map<Variable, Object> getBinding(Node declaration) {
-        return getBinding(declaration, Map.of(), false, MutableMap.of(Map.of()));
+        return getBinding(declaration, MutableMap.of(Map.of()));
+    }
+
+    public final Map<Variable, Object> getBinding(Node declaration, MutableMap<Variable, Variable> replace) {
+        return getBinding(declaration, Map.of(), false, replace);
     }
 
     public final Map<Variable, Object> getAllBinding(Node declaration) {
@@ -466,15 +470,16 @@ public class Node extends StructImpl implements AstElement {
     }
 
     private Map<Variable, Object> getBinding(Node declaration, Map<Variable, Object> vars, boolean all,
-            MutableMap<Variable, Object> replace) {
+            MutableMap<Variable, Variable> replace) {
         for (int i = 0; vars != null && i < length(); i++) {
             vars = getBinding(declaration.get(i), get(i), vars, i, all, replace);
         }
         return vars;
     }
 
+    @SuppressWarnings({ "unchecked", "rawtypes" })
     private Map<Variable, Object> getBinding(Object declVal, Object thisIn, Map<Variable, Object> vars, int i,
-            boolean all, MutableMap<Variable, Object> replace) {
+            boolean all, MutableMap<Variable, Variable> replace) {
         Object thisVal = !all && thisIn instanceof Variable ? null : thisIn;
         if (declVal instanceof Type declType) {
             declVal = declType.variable();
@@ -490,12 +495,12 @@ public class Node extends StructImpl implements AstElement {
                 if (thisVal == null) {
                     if (thisIn instanceof Variable var) {
                         thisVal = declVar.setType(var.type());
-                        replace.put(var, thisVal);
+                        replace.put(var, (Variable) thisVal);
                     } else {
                         thisVal = declVar;
                     }
                 } else if (thisVal instanceof Node node && !replace.isEmpty()) {
-                    thisVal = node.setBinding(node, replace.get());
+                    thisVal = node.setBinding(node, (Map) replace.get());
                 }
                 if (thisVal != null && doGetBinding(thisVal, i)) {
                     vars = vars.put(declVar, thisVal);
@@ -541,11 +546,22 @@ public class Node extends StructImpl implements AstElement {
                 array[i] = bound;
             }
         }
+        List<Variable> localVars = localVars();
+        List<Variable> declLocalVars = declaration.localVars();
+        for (int i = 0; i < localVars.size(); i++) {
+            Object val = setBinding(declLocalVars.get(i), localVars.get(i), vars, i, setFunctorOrType);
+            if (val instanceof Variable var) {
+                localVars = localVars.replace(i, var);
+            } else if (val != null) {
+                localVars = localVars.removeIndex(i);
+            }
+        }
         if (setFunctorOrType && !(this instanceof Type)) {
             FunctorOrType fot = functorOrType().setTypeArgs((Map) vars);
-            return array != null ? set(nodeInfo.setFunctorOrType(fot), array) : setFunctorOrType(fot);
+            return array != null ? set(nodeInfo.setFunctorOrType(fot).setLocalVariables(localVars), array)
+                    : setFunctorOrType(fot);
         } else {
-            return array != null ? set(nodeInfo, array) : this;
+            return array != null ? set(nodeInfo.setLocalVariables(localVars), array) : this;
         }
     }
 
@@ -635,7 +651,15 @@ public class Node extends StructImpl implements AstElement {
         }
         Functor functor = functor();
         FunctorOrType fot = functor != null ? functor.replace(replacer) : functorOrType();
-        Node node = array != null ? set(nodeInfo.setFunctorOrType(fot), array) : setFunctorOrType(fot);
+        List<Variable> localVars = localVars();
+        for (int i = 0; i < localVars.size(); i++) {
+            Variable lv = localVars.get(i);
+            if (lv.replace(replacer) instanceof Variable var && !var.equals(lv)) {
+                localVars = localVars.replace(i, var);
+            }
+        }
+        Node node = array != null ? set(nodeInfo.setFunctorOrType(fot).setLocalVariables(localVars), array)
+                : setFunctorOrType(fot);
         return (Node) replacer.apply(node);
     }
 
@@ -774,11 +798,12 @@ public class Node extends StructImpl implements AstElement {
     }
 
     private static Object castFrom(Object to, Object from) {
-        if (from instanceof Node fromNode && to instanceof Node toNode) {
+        if (from instanceof Variable && to instanceof Variable toVar) {
+            return toVar;
+        } else if (from instanceof Node fromNode && to instanceof Node toNode) {
             Functor fromFunctor = fromNode.functor();
             Functor toFunctor = toNode.functor();
-            if (fromFunctor != null && toFunctor != null && !fromFunctor.equals(toFunctor)
-                    && fromFunctor.original().equals(toFunctor.original())) {
+            if (fromFunctor != null && toFunctor != null && fromFunctor.original().equals(toFunctor.original())) {
                 return toNode.castFrom(fromNode);
             }
         }
