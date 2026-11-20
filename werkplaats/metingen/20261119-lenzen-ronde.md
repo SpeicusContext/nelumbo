@@ -58,6 +58,19 @@ tests, hernoemde sudoku-voorbeelden, declaraties verouderd). Na reparatie
   `toLiteral`) wordt volledig gedood; de twee overlevenden in `toLiteral`
   zitten in de `original()`-afhandeling eromheen. Dat zijn testgaten,
   geen aanwijzingen voor nieuwe bugs.
+- `org.modelingvalue.nelumbo.syntax.Token*` (Token, Tokenizer, TokenType):
+  **87 gedood, 33 overlevenden, 97 zonder dekking, 7 time-out, 1
+  geheugenfout** (58 minuten). De overlevenden zitten o.a. in de
+  positie-arithmetic van `Token.<init>` (ook in september als B-032
+  opgemerkt) en in `checkToken`: de IN_LINE_COMMENT-uitsluiting had geen
+  meerregelig blokcommentaar in de tests. Dat laatste gat is gedicht met
+  een extra geval in `tests/multiline-string-spanning-lines.nl`
+  (commit `09c049c4`).
+
+## Oracle (Descartes)
+
+Loopt op het moment van schrijven over de hele kern; uitslag volgt in een
+later bericht.
 
 ## Breedte (JaCoCo) en CRAP
 
