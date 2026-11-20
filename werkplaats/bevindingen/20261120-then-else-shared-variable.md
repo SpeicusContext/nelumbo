@@ -86,9 +86,14 @@ conditionelen. `KnownBugsTest.thenElseSharedVariableNpe` is vervangen door
 
 ## Verificatie
 
+- De volledige JUnit-suite is **BUILD SUCCESSFUL in 15 min 15 s**: 1.321 tests, 0
+  mislukt, 0 fouten en 22 overgeslagen.
 - De gerichte regressietest is groen.
 - Het volledige CLI-harnas telt **19 bekende bugs** na integratie met de eerdere
   parserfix.
 - SpotBugs blijft op **302 bevindingen in 13 rapporten**, zonder extra null- of
   resource-waarschuwingen.
 - De tijdelijke diagnose- en filterexperimenten zijn niet in de fix achtergebleven.
+
+De expliciete semantische afweging voor de makers staat in
+`werkplaats/bevindingen/20261120-semantische-impact-fixes.md`.
