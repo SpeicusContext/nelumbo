@@ -477,6 +477,12 @@ public class Functor extends Node implements FunctorOrType {
     private NList createFunctor(Type type, NList roots, List<AstElement> ast, Class<?> clazz, Pattern pattern,
             Type local, boolean struct, Integer prec, KnowledgeBase knowledgeBase, ParseContext ctx)
             throws ParseException {
+        if (pattern instanceof NodeTypePattern) {
+            // A lone type hole has no token prefix and cannot form a complete parse route.
+            knowledgeBase.addException(new ParseException(
+                    "A functor alternative cannot be only a type hole; add a token or another pattern", pattern));
+            return roots;
+        }
         ast = ast.prepend(pattern);
         boolean toLiteral = false, function = false;
         List<Type> args = pattern.argTypes(List.of());

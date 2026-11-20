@@ -53,6 +53,8 @@ val copyDocs = tasks.register<Sync>("copyDocs") {
         include("**/*.md")
         exclude("superpowers/**")
         exclude("site/**")
+        // Session transcripts are design history, not public MCP documentation.
+        exclude("transcripts/**")
     }
     into(layout.buildDirectory.dir("generated-resources/nelumbo-docs"))
     doLast {
