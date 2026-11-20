@@ -2,9 +2,9 @@
 
 Aanleiding: de herhaalde vorm-meting bevat 302 waarschuwingen. Dit bestand
 duidt de 41 eerst gekozen waarschuwingen plus één extra controle van
-`AppIcon`. De triage ging uit van `2dc4ecef`; de meetrapporten kwamen van
-`f4127db8`. De twee fixes staan nu als niet-gecommitte wijzigingen in de
-werkboom.
+`AppIcon`. De triage ging uit van `2dc4ecef` en de meetrapporten van
+`f4127db8`. De eindcontrole is gedaan na de merge met upstream tot
+`8e492e1e`.
 
 De 41 zijn: 2 waarschuwingen met prioriteit 1, 12 in `MT_CORRECTNESS`, 20 van
 `NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE` en 7 van
@@ -72,13 +72,15 @@ De nieuwe Eclipse-testopset gebruikt dezelfde JUnit-versie als de andere
 modules. Twee tests zijn groen: null-capabilities en een echte provider. Een
 volledige IDE-stop/herstart is niet uitgevoerd.
 
-## SpotBugs na de fixes
+## SpotBugs na de fixes en de upstream-merge
 
-De volledige `lensVormSpotbugs`-run was opnieuw **BUILD SUCCESSFUL**. Het
-totaal daalde van 302 naar **300 bevindingen in 13 rapporten**.
-`NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE` daalde van 20 naar 18. De nieuwe
-Eclipse-test gaf een extra, leeg testrapport; de classpath-test introduceerde
-geen nieuwe waarschuwingen.
+Voor de merge daalde het totaal door de fixes van 302 naar 300. De volledige
+`lensVormSpotbugs`-run op de geïntegreerde code was opnieuw **BUILD
+SUCCESSFUL**. Het totaal is nu **302 bevindingen in 13 rapporten**: upstream
+voegt twee nieuwe `EI_EXPOSE_REP`-waarschuwingen toe.
+`NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE` blijft verlaagd van 20 naar 18. De
+nieuwe Eclipse-test gaf een extra, leeg testrapport; de classpath-test
+introduceerde geen nieuwe waarschuwingen.
 
 ## B-055 — twee settingspaden veronderstellen een parent
 
@@ -107,7 +109,8 @@ Een tijdelijke JUnit-test in een aparte worktree construeerde:
 - `direct = new Type(List.of(), "Repetition", Set.of(Type.OBJECT),
   Type.DEFAULT_GROUP, List.of(Type.OBJECT))`.
 
-De test draaide groen op Java 21 en bevestigde:
+De test draaide groen op Java 21, zowel vóór als na de upstream-merge, en
+bevestigde:
 
 ```text
 derived.equals(direct) en direct.equals(derived)  -> true
@@ -205,13 +208,14 @@ en hash niet.
 | `logic.Predicate` | acceptabel | caches voor variabelen en binding |
 | `logic.Query` | acceptabel | evaluatie-uitkomst en tijdmeting |
 
-## Tests en CLI na de fixes
+## Tests en CLI na de fixes en de upstream-merge
 
-- `cleanTest test --continue`: **BUILD SUCCESSFUL in 11 min 53 s**. De telling
-  omvat **1.273 tests**: 0 mislukt, 0 fouten en 26 overgeslagen. Dat zijn de
-  eerdere 1.270 plus drie nieuwe regressietests.
-- `./run-all-tests-with-CLI`: **0 opgelost, 23 nog aanwezig**. Dat is exact de
-  bestaande set bekende bugrepro's; geen nieuwe afwijking.
+- `cleanTest test --continue`: **BUILD SUCCESSFUL in 13 min 5 s**. De telling
+  omvat **1.301 tests**: 0 mislukt, 0 fouten en 24 overgeslagen. De nieuwe
+  upstream-tests en de drie regressietests uit deze triage doen alle mee.
+- `./run-all-tests-with-CLI`: **0 opgelost, 21 nog aanwezig**. Upstream heeft
+  twee van de 23 eerdere bugrepro's opgelost en uit de known-bug-set verwijderd.
+  Onze fixes veroorzaken geen nieuwe afwijking.
 
 ## Afgerond vervolg
 
