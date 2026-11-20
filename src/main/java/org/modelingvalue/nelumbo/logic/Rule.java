@@ -159,7 +159,6 @@ public final class Rule extends Node implements Evaluatable {
         return roots;
     }
 
-    @SuppressWarnings({ "unchecked", "rawtypes" })
     public final InferResult infer(Predicate predicate, InferContext context) {
         Predicate consDecl = consequence();
         MutableMap<Variable, Variable> replace = MutableMap.of(Map.of());
@@ -171,21 +170,18 @@ public final class Rule extends Node implements Evaluatable {
         binding = getBinding(this).putAll(binding);
         Predicate consequence = consDecl.setBinding(consDecl, binding);
         Predicate condition = condDecl.setBinding(condDecl, binding);
-        // Apply renamings to already bound subterms too, so shared variables keep one identity.
-        Predicate normalizedConsequence = consequence.setBinding(consequence, (Map) replace.get());
-        Predicate normalizedCondition = condition.setBinding(condition, (Map) replace.get());
         if (context.trace() && !isSyntatic()) {
-            context.trace(() -> normalizedConsequence + " <=> " + normalizedCondition);
+            context.trace(() -> consequence + " <=> " + condition);
         }
-        InferResult condResult = normalizedCondition.resolve(context);
+        InferResult condResult = condition.resolve(context);
         if (condResult.hasStackOverflow()) {
             return condResult;
         }
         Set<Predicate> facts = Set.of(), falsehoods = Set.of();
         boolean completeFacts = true, completeFalsehoods = true;
         for (Predicate condFact : condResult.facts()) {
-            Map<Variable, Object> bind = condFact.getBinding(normalizedCondition);
-            Predicate fact = bind != null ? predicate.castFrom(normalizedConsequence.setBinding(normalizedConsequence, bind)) : null;
+            Map<Variable, Object> bind = condFact.getBinding(condition);
+            Predicate fact = bind != null ? predicate.castFrom(consequence.setBinding(consequence, bind)) : null;
             if (fact != null && fact.isFullyBound()) {
                 facts = facts.add(fact);
             } else {
@@ -193,8 +189,8 @@ public final class Rule extends Node implements Evaluatable {
             }
         }
         for (Predicate condFalsehood : condResult.falsehoods()) {
-            Map<Variable, Object> bind = condFalsehood.getBinding(normalizedCondition);
-            Predicate falsehood = bind != null ? predicate.castFrom(normalizedConsequence.setBinding(normalizedConsequence, bind)) : null;
+            Map<Variable, Object> bind = condFalsehood.getBinding(condition);
+            Predicate falsehood = bind != null ? predicate.castFrom(consequence.setBinding(consequence, bind)) : null;
             if (falsehood != null && falsehood.isFullyBound()) {
                 falsehoods = falsehoods.add(falsehood);
             } else {
@@ -212,7 +208,7 @@ public final class Rule extends Node implements Evaluatable {
         InferResult result = InferResult.of(predicate, facts, completeFacts, falsehoods, completeFalsehoods, //
                 condResult.cycles(), condResult.exceptions());
         if (context.trace() && !isSyntatic()) {
-            context.trace(() -> normalizedConsequence + " " + result.predicate(normalizedConsequence));
+            context.trace(() -> consequence + " " + result.predicate(consequence));
         }
         return result;
     }
