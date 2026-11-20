@@ -5,9 +5,15 @@ conclusies staan in `werkplaats/bevindingen/20261119-lenzen-ronde.md`.
 
 ## Opzet
 
-Alle lenzen op `develop` (met de B-006-, B-045- en NPE-fixes erin), Temurin
-21.0.12.1 (dotfiles-toolchain), Linux aarch64, Ubuntu-VM. Commandos zijn de
-bestaande uit `werkplaats/lenzen/`, tenzij anders vermeld.
+De eerste metingen zijn op 2026-11-19 gedaan op `develop`, met de B-006-,
+B-045- en NPE-fixes erin. Op 2026-11-20 zijn SpotBugs, breedte en getrouwheid
+opnieuw gedraaid op `f4127db8`. Daarvoor is Node 24.19.0 met npm/npx 11.17.0
+via de gepinde dotfiles-route op de VM geïnstalleerd. Die drie onderdelen
+hieronder beschrijven de nieuwe metingen; de andere cijfers komen uit de
+eerste ronde.
+
+Alle runs gebruiken Temurin 21.0.12.1 (dotfiles-toolchain), Linux aarch64 en
+de bestaande commandos uit `werkplaats/lenzen/`, tenzij anders vermeld.
 
 ## Vorm (ErrorProne, SpotBugs)
 
@@ -15,12 +21,13 @@ bestaande uit `werkplaats/lenzen/`, tenzij anders vermeld.
   waarschuwingen in 74 bestanden, 36 controles.** Grootste categorieën:
   ReferenceEquality (32), StreamToString (20), StringCaseLocaleUsage (17),
   BooleanLiteral (16).
-- SpotBugs op kern + cli + mcp + lsp-server (de website- en
-  intellij-modules zijn op deze VM niet te bouwen: `npm` ontbreekt en de
-  JetBrains-downloads worden geweigerd). **288 bevindingen**, waarvan 177
-  EI_EXPOSE_REP/EI_EXPOSE_REP2. Verder o.a. 15
+- SpotBugs, herhaald op 2026-11-20 met `lensVormSpotbugs --continue`: **BUILD
+  SUCCESSFUL**, nu met alle modules. **302 bevindingen in 12 rapporten**,
+  waarvan 178 EI_EXPOSE_REP/EI_EXPOSE_REP2. Verder o.a. 20
   NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE, 8
-  AT_STALE_THREAD_WRITE_OF_PRIMITIVE, 7 EQ_DOESNT_OVERRIDE_EQUALS.
+  AT_STALE_THREAD_WRITE_OF_PRIMITIVE en 7 EQ_DOESNT_OVERRIDE_EQUALS.
+  Website levert 12 bevindingen en IntelliJ 2; die modules ontbraken in de
+  eerdere, ingeperkte meting van 288 bevindingen.
 - Geen van de categorieën is nieuw ten opzichte van de september-metingen;
   de aantallen zijn hoger omdat de codebase groter is.
 
@@ -84,25 +91,35 @@ build succesvol):
 
 ## Breedte (JaCoCo) en CRAP
 
-`test lensBreedte`: de kern-taken draaien groen; de build als geheel faalt op
-`:website:npmBundle` (npm ontbreekt op deze VM). De JaCoCo-data is er wel.
+Herhaald op 2026-11-20 met `test lensBreedte --continue`: **BUILD SUCCESSFUL
+in 14 min 8 s**. De telling omvat 1.270 tests: 0 mislukt, 0 fouten en 26
+overgeslagen. Er zijn vijf JaCoCo-meetbestanden uit acht testtaken
+samengevoegd.
 
-- Totaal: instructies 41.031 gedekt / 33.794 gemist (54,8%), lijnen 52,2%,
-  branches 56,6%.
-- Kernpackages: lang 93,5%, patterns 94,6%, syntax 89,5%, collections 92,4%,
-  integers 90,8%.
-- Periferie 0%: website (1.183 lijnen), lsp/eclipse, lsp/intellij,
-  lsp/workspaceService.
-- CRAP-top (`crap_jacoco.py`): de hoogste scores staan allemaal in die
-  ongeteste periferie (website/NelumboHttpServer.start 4032,
-  cli/NelumboCli.main 1980, cli/NelumboCli.runInteractively 1260). Geen
-  enkele CRAP-hotspot in de engine-kern.
+- Totaal: instructies 47.164 gedekt / 27.693 gemist (**63,0%**), lijnen
+  **60,1%**, branches **62,3%**.
+- Kernpackages, lijndekking: lang 93,5%, patterns 95,7%, syntax 89,7%,
+  collections 92,4%, integers 90,8%.
+- Website is nu getest en komt op **83,1% lijndekking** (983 van 1.183
+  lijnen). `lsp/workspaceService` komt op 11,4%. `lsp/eclipse` en
+  `lsp/intellij` blijven op 0%: die modules hebben geen testbroncode.
+- CRAP-top (`crap_jacoco.py`): cli/NelumboCli.main 1980,
+  cli/NelumboCli.runInteractively 1260, lsp/Workspace.findConfiguration 1056
+  en website/Main.main 756. De oude topmethode
+  website/NelumboHttpServer.start daalt van 4032 naar 63,1: nu is 97% van
+  haar regels en 86% van haar paden gedekt.
 
 ## Getrouwheid
 
-- `REVERSE_NELUMBO=true`: de kern-suite is groen (geen enkele testfout in de
-  JUnit-XML's); de build faalt alleen op `:website:npmBundle`. Omgekeerde
-  regelvolgorde maakt dus geen verschil in uitslag.
-- `PARALLEL_COLLECTIONS=true`: idem — de kern-suite is groen, alleen
-  `:website:npmBundle` faalt. De B-015-conclusie ("niet meer reproduceerbaar
-  via de engine") houdt dus stand op de huidige develop.
+Elke variant is op 2026-11-20 één keer gedraaid via `herhaalmeting.sh`, met
+`cleanTest test --continue` en het getrouwheid-init-script. De logs tonen dat
+de bedoelde omgevingsvariabele bij elke testtaak werkelijk aan stond.
+
+- `REVERSE_NELUMBO=true`: **BUILD SUCCESSFUL in 12 min 19 s**; 1.270 tests, 0
+  mislukt, 0 fouten, 26 overgeslagen.
+- `PARALLEL_COLLECTIONS=true`: **BUILD SUCCESSFUL in 10 min 43 s**; 1.270
+  tests, 0 mislukt, 0 fouten, 26 overgeslagen.
+
+Beide runs bouwen ook `:website:npmBundle`; er is geen npm- of
+JetBrains-downloadfout meer. De B-015-conclusie ("niet meer reproduceerbaar
+via de engine") houdt stand op `f4127db8`.
