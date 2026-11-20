@@ -94,6 +94,8 @@ groen.
 
 ## Verificatie
 
+- De volledige JUnit-suite is **BUILD SUCCESSFUL in 12 min 17 s**: 1.312 tests,
+  0 mislukt, 0 fouten en 23 overgeslagen.
 - De gerichte regressietest is groen.
 - Het volledige CLI-harnas daalt van 21 naar **20 bekende bugs**.
 - SpotBugs blijft op **302 bevindingen in 13 rapporten**, zonder extra
