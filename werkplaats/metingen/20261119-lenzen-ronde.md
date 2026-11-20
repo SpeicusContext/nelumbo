@@ -51,8 +51,13 @@ tests, hernoemde sudoku-voorbeelden, declaraties verouderd). Na reparatie
   overlevenden.** Ook de grensmutant die in september als B-004 stond
   ("overleeft, onverklaard") is daarmee weg. Een van de dodende tests is
   `RegressionTest.computedCollectionElementEquality` (upstream, nieuw).
-- `org.modelingvalue.nelumbo.lang.Functor*`: loopt op het moment van
-  schrijven; uitslag volgt.
+- `org.modelingvalue.nelumbo.lang.Functor*`: **182 gedood, 32 overlevenden,
+  18 zonder dekking, 1 time-out** (51 minuten). De 32 overlevenden zijn
+  vooral kleine conditionals (o.a. in `mostSpecific`, `overridesInfer`,
+  `activate`, `createRule`). Onze fix-regel (het `litPattern` in
+  `toLiteral`) wordt volledig gedood; de twee overlevenden in `toLiteral`
+  zitten in de `original()`-afhandeling eromheen. Dat zijn testgaten,
+  geen aanwijzingen voor nieuwe bugs.
 
 ## Breedte (JaCoCo) en CRAP
 
@@ -75,3 +80,6 @@ tests, hernoemde sudoku-voorbeelden, declaraties verouderd). Na reparatie
 - `REVERSE_NELUMBO=true`: de kern-suite is groen (geen enkele testfout in de
   JUnit-XML's); de build faalt alleen op `:website:npmBundle`. Omgekeerde
   regelvolgorde maakt dus geen verschil in uitslag.
+- `PARALLEL_COLLECTIONS=true`: idem — de kern-suite is groen, alleen
+  `:website:npmBundle` faalt. De B-015-conclusie ("niet meer reproduceerbaar
+  via de engine") houdt dus stand op de huidige develop.
