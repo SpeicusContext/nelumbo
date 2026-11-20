@@ -9,3 +9,8 @@ String a
 a = "eerste regel
 tweede regel" ? [(a="eerste regel
 tweede regel")][..]
+
+/* Een blokcommentaar over meerdere regels hoort bij de IN_LINE_COMMENT-
+   uitsluiting in checkToken (PIT liet zien dat die tak zonder zo'n geval
+   ongetest was). Ook daarna moet een gewone query gewoon antwoorden. */
+a = "x" ? [(a="x")][..]
