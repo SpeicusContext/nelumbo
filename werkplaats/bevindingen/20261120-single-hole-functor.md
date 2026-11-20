@@ -79,6 +79,19 @@ Een tweede evaluatie in dezelfde test bewijst dat de geldige `blank`-route na
 de afgekeurde declaratie nog steeds `1+1=2` en `num(blank)=0` oplevert. Zo blijft
 niet alleen de crash weg, maar blijft ook het geldige alternatief werken.
 
+## Integratie met transcriptarchieven
+
+De eerste volledige JUnit-suite faalde niet op de parserfix, maar op twee
+website-tests. De nieuwe transcriptarchieven in `docs/transcripts/` werden als
+gewone documentatie gebundeld en op interne links en codeblokken gecontroleerd.
+
+Dat is niet de bedoeling: transcripten zijn ontwerp-historie, geen publieke
+website- of MCP-documentatie. `website/build.gradle.kts` en
+`mcp/build.gradle.kts` sluiten `transcripts/**` daarom nu uit. De archieven
+blijven gewoon in de repository. `DocsSiteTest` en `DocIndexTest` bewaken dat
+ze niet in de publieke indexen komen. De gerichte tests op beide modules zijn
+groen.
+
 ## Verificatie
 
 - De gerichte regressietest is groen.
