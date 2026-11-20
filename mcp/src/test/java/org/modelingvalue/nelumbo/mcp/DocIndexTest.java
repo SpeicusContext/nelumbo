@@ -36,6 +36,15 @@ public class DocIndexTest {
     }
 
     @Test
+    public void sessionTranscriptsAreNotBundled() throws IOException {
+        try (InputStream in = DocIndexTest.class.getResourceAsStream("/nelumbo-docs/index.txt")) {
+            assertNotNull(in, "nelumbo-docs/index.txt missing from classpath");
+            String index = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            assertTrue(index.lines().noneMatch(path -> path.startsWith("transcripts/")), index);
+        }
+    }
+
+    @Test
     public void everyHintPointsAtABundledDoc() {
         // eval_nl hands these paths to the LLM; a doc that moved must not leave a dead reference behind
         for (String message : new String[]{"Expected result x", "Unexpected token '\\n'", "Unexpected token 'x'"}) {

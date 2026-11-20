@@ -107,6 +107,8 @@ val copyDocs = tasks.register<Sync>("copyDocs") {
         include("nelumbo.svg")
         exclude("superpowers/**")
         exclude("site/**")
+        // Session transcripts are design history, not public website documentation.
+        exclude("transcripts/**")
     }
     into(layout.buildDirectory.dir("generated-resources/nelumbo-docs"))
     doLast {
