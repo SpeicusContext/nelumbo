@@ -19,6 +19,10 @@ bewezen dat afkeuren de bedoelde taalkeuze is. Het onderzoek naar de twee
 oplossingsroutes blijft daardoor relevant, maar een bugmelding moet nu over de
 typefout gaan en niet meer beweren dat de huidige upstream een NPE heeft.
 
+De verificatie op de gesynchroniseerde code is volledig groen: **1.331 JUnit-tests,
+0 mislukt, 0 fouten en 22 overgeslagen**. Het CLI-harnas telt **19 bekende bugs**;
+deze single-hole-repro blijft daarvan onderdeel.
+
 De rest van dit verslag is de ontwerp-historie van de oorspronkelijke crash en
 van onze proeven op 20 november 2026.
 

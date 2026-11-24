@@ -149,17 +149,28 @@ Het uitsluiten van `transcripts/**` uit de website- en MCP-bundels verandert eve
 Nelumbo-syntax of -inferentie. Het is bewust een publicatiekeuze voor onze eigen
 ontwerp-historie en hoort niet als taalfix bij de makers te worden gepresenteerd.
 
-## Bewijs en resterende onzekerheid
+## Bewijs van 20 november 2026 en resterende onzekerheid
 
 De oorspronkelijke single-hole-crash is na de terugdraaiing opnieuw exact
 gereproduceerd. De gerichte regressietests voor conditionelen en de herstelde
-known-bug-test zijn groen. Het volledige CLI-harnas telt weer **20 bekende bugs**.
-SpotBugs blijft op **302 bevindingen in 13 rapporten**. De volledige JUnit-suite
-is **BUILD SUCCESSFUL in 15 min**: **1.312 tests, 0 mislukt, 0 fouten en 23
+known-bug-test zijn groen. Het volledige CLI-harnas telde toen **20 bekende bugs**.
+SpotBugs bleef op **302 bevindingen in 13 rapporten**. De volledige JUnit-suite
+was **BUILD SUCCESSFUL in 15 min**: **1.312 tests, 0 mislukt, 0 fouten en 23
 overgeslagen**.
 
 Een groene testuitslag bewijst het geteste gedrag, niet dat de semantische keuze
 van de makers daarmee vaststaat.
+
+## Verificatie na de upstream-sync van 24 november 2026
+
+- Mergecommit `0c97eef5` combineert onze `develop` met upstream `5ddae25e`.
+- De single-hole-repro geeft nu typefouten voor `k` en `3`, geen NPE meer.
+- De gerichte tests op de nieuwe upstream-fix, onze eerdere fixes en de
+  known-bug-suite zijn groen.
+- Het volledige CLI-harnas telt nu **19 bekende bugs**; de nieuwe upstream-fix
+  voor `type-variable-name-prefix-split` is naar `RegressionTest` verplaatst.
+- De volledige JUnit-suite is **BUILD SUCCESSFUL in 14 min 26 s**: **1.331 tests,
+  0 mislukt, 0 fouten en 22 overgeslagen**.
 
 ## Te beoordelen door de makers
 
