@@ -5,7 +5,13 @@ die nodig is om die crash op te lossen. Voor het enkele typegat bieden we nu
 alleen de bug en het onderzoek aan. De eerdere validatie is teruggedraaid. De
 aparte fix voor gedeelde variabelen in conditionele expressies blijft behouden.
 
-## 1. Een enkel typegat: crash vastgelegd, geen semantische fix gekozen
+**Update van 24 november 2026:** upstream-commit `5ddae25e` heeft de
+single-hole-NPE veranderd in een typefout. De declaratie wordt nog steeds
+geaccepteerd, maar `k` en `3` worden als onverwacht type afgewezen. De
+coercievraag blijft dus open. De crashanalyse hieronder is de ontwerp-historie;
+ze is geen beschrijving meer van de actuele fout.
+
+## 1. Een enkel typegat: historische crash, geen semantische fix gekozen
 
 Een functoralternatief als `Cell ::= <Integer>` wordt geaccepteerd, maar kan de
 parser later met een `NullPointerException` laten stoppen. De exacte repro en
