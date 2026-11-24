@@ -5,7 +5,13 @@ die nodig is om die crash op te lossen. Voor het enkele typegat bieden we nu
 alleen de bug en het onderzoek aan. De eerdere validatie is teruggedraaid. De
 aparte fix voor gedeelde variabelen in conditionele expressies blijft behouden.
 
-## 1. Een enkel typegat: crash vastgelegd, geen semantische fix gekozen
+**Update van 24 november 2026:** upstream-commit `5ddae25e` heeft de
+single-hole-NPE veranderd in een typefout. De declaratie wordt nog steeds
+geaccepteerd, maar `k` en `3` worden als onverwacht type afgewezen. De
+coercievraag blijft dus open. De crashanalyse hieronder is de ontwerp-historie;
+ze is geen beschrijving meer van de actuele fout.
+
+## 1. Een enkel typegat: historische crash, geen semantische fix gekozen
 
 Een functoralternatief als `Cell ::= <Integer>` wordt geaccepteerd, maar kan de
 parser later met een `NullPointerException` laten stoppen. De exacte repro en
@@ -143,17 +149,28 @@ Het uitsluiten van `transcripts/**` uit de website- en MCP-bundels verandert eve
 Nelumbo-syntax of -inferentie. Het is bewust een publicatiekeuze voor onze eigen
 ontwerp-historie en hoort niet als taalfix bij de makers te worden gepresenteerd.
 
-## Bewijs en resterende onzekerheid
+## Bewijs van 20 november 2026 en resterende onzekerheid
 
 De oorspronkelijke single-hole-crash is na de terugdraaiing opnieuw exact
 gereproduceerd. De gerichte regressietests voor conditionelen en de herstelde
-known-bug-test zijn groen. Het volledige CLI-harnas telt weer **20 bekende bugs**.
-SpotBugs blijft op **302 bevindingen in 13 rapporten**. De volledige JUnit-suite
-is **BUILD SUCCESSFUL in 15 min**: **1.312 tests, 0 mislukt, 0 fouten en 23
+known-bug-test zijn groen. Het volledige CLI-harnas telde toen **20 bekende bugs**.
+SpotBugs bleef op **302 bevindingen in 13 rapporten**. De volledige JUnit-suite
+was **BUILD SUCCESSFUL in 15 min**: **1.312 tests, 0 mislukt, 0 fouten en 23
 overgeslagen**.
 
 Een groene testuitslag bewijst het geteste gedrag, niet dat de semantische keuze
 van de makers daarmee vaststaat.
+
+## Verificatie na de upstream-sync van 24 november 2026
+
+- Mergecommit `0c97eef5` combineert onze `develop` met upstream `5ddae25e`.
+- De single-hole-repro geeft nu typefouten voor `k` en `3`, geen NPE meer.
+- De gerichte tests op de nieuwe upstream-fix, onze eerdere fixes en de
+  known-bug-suite zijn groen.
+- Het volledige CLI-harnas telt nu **19 bekende bugs**; de nieuwe upstream-fix
+  voor `type-variable-name-prefix-split` is naar `RegressionTest` verplaatst.
+- De volledige JUnit-suite is **BUILD SUCCESSFUL in 14 min 26 s**: **1.331 tests,
+  0 mislukt, 0 fouten en 22 overgeslagen**.
 
 ## Te beoordelen door de makers
 

@@ -1,9 +1,32 @@
-# B-057 — een enkel typegat als functoralternatief veroorzaakt een parser-NPE
+# B-057 — een enkel typegat als functoralternatief: van parser-NPE naar typefout
 
-**Status: crash gereproduceerd en gedocumenteerd. Geen semantische fix gekozen.**
-De eerdere validatie is teruggedraaid en de repro staat weer bij de bekende bugs.
+**Huidige status: upstream heeft de NPE veranderd in een typefout. De semantische
+keuze blijft open.** Onze eerdere validatie was al teruggedraaid. De repro staat
+nog steeds bij de bekende bugs.
 
-## Korte melding
+## Update van 24 november 2026
+
+Upstream-commit `5ddae25e` verandert de parsecontexten. Op die versie crasht de
+oorspronkelijke repro niet meer. De actuele CLI-uitvoer is:
+
+```text
+Node k of unexpected type {Integer,Variable}, expected Cell or {Cell,Literal}
+Node 3 of unexpected type {Integer,Literal}, expected Cell or {Cell,Literal}
+```
+
+Er is dus geen parsercrash meer, maar de coercie werkt nog niet. Ook is niet
+bewezen dat afkeuren de bedoelde taalkeuze is. Het onderzoek naar de twee
+oplossingsroutes blijft daardoor relevant, maar een bugmelding moet nu over de
+typefout gaan en niet meer beweren dat de huidige upstream een NPE heeft.
+
+De verificatie op de gesynchroniseerde code is volledig groen: **1.331 JUnit-tests,
+0 mislukt, 0 fouten en 22 overgeslagen**. Het CLI-harnas telt **19 bekende bugs**;
+deze single-hole-repro blijft daarvan onderdeel.
+
+De rest van dit verslag is de ontwerp-historie van de oorspronkelijke crash en
+van onze proeven op 20 november 2026.
+
+## Oorspronkelijke melding van 20 november 2026
 
 Een functoralternatief dat alleen uit een typegat bestaat, wordt bij de declaratie
 geaccepteerd. Een latere expressie laat de parser crashen met een
