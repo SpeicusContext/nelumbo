@@ -29,7 +29,7 @@ import org.modelingvalue.nelumbo.tools.NelumboEvaluator.EvalResult;
 // from src/main/resources/org/modelingvalue/nelumbo/bugs/ whose query
 // expectations state the CORRECT behavior. While the bug exists the method is
 // ABORTED (grey); once fixed it FAILS with "KNOWN BUG APPEARS FIXED" - then
-// remove the @KnownBug and promote the method to RegressionTest (thirty-two
+// remove the @KnownBug and promote the method to RegressionTest (thirty-three
 // promoted so far: two on 2026-09-11, three on 2026-09-24, four on 2026-09-25,
 // one on 2026-10-02, five on 2026-10-06, on 2026-10-18 one merged from
 // three unbound-lookup repros whose remaining expectations were wrong: a
@@ -96,6 +96,7 @@ import org.modelingvalue.nelumbo.tools.NelumboEvaluator.EvalResult;
 // index is read or replaced, false where it is compared with the index of a
 // given element (tests/collections-index-past-int-range-given-element.nl).
 // Promoted on 2026-12-02: given-result-call-crash, zero-arity-function-argument-crash.
+// Promoted on 2026-12-02: typed-head-variable-open-query.
 //
 // Findings WITHOUT an .nl repro (from the 2026-09-07 review; kept here so
 // they are not lost - they cannot be tested from this suite):
@@ -220,12 +221,6 @@ public class KnownBugsTest extends NelumboTestBase {
     @Test
     public void holelessFunctorInTransformation() {
         bugResource("holeless-functor-in-transformation.nl");
-    }
-
-    @KnownBug("rule head variable of a narrower type (Female f) yields bindings of the wrong type for an open query (Who is a sister of Piet lists a Male)")
-    @Test
-    public void typedHeadVariableOpenQuery() {
-        bugResource("typed-head-variable-open-query.nl");
     }
 
     @KnownBug("equality with a 0-arity function depends on the operand side")
