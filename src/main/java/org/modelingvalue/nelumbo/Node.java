@@ -537,8 +537,24 @@ public class Node extends StructImpl implements AstElement {
         return getBinding(declaration, MutableMap.of(Map.of()));
     }
 
+    @SuppressWarnings({ "rawtypes", "unchecked" })
     public final Map<Variable, Object> getBinding(Node declaration, MutableMap<Variable, Variable> replace) {
-        return getBinding(declaration, Map.of(), false, replace);
+        Map<Variable, Object> vars = getBinding(declaration, Map.of(), false, replace);
+        if (vars != null && !replace.isEmpty()) {
+            // Matching keeps raw values so repeated-variable checks compare the same representation.
+            // Apply the completed map once: intermediate rewrites are costly and would apply swaps repeatedly.
+            vars = vars.replaceAll(e -> {
+                Object value = e.getValue();
+                if (value instanceof Variable var) {
+                    Variable replacement = replace.get().get(var);
+                    return Entry.of(e.getKey(), replacement != null ? replacement : var);
+                } else if (value instanceof Node node && !node.allVars().isEmpty()) {
+                    return Entry.of(e.getKey(), node.setBinding(node, (Map) replace.get()));
+                }
+                return e;
+            });
+        }
+        return vars;
     }
 
     public final Map<Variable, Object> getAllBinding(Node declaration) {
@@ -575,8 +591,6 @@ public class Node extends StructImpl implements AstElement {
                     } else {
                         thisVal = declVar;
                     }
-                } else if (thisVal instanceof Node node && !replace.isEmpty()) {
-                    thisVal = node.setBinding(node, (Map) replace.get());
                 }
                 if (thisVal != null && doGetBinding(thisVal, i)) {
                     vars = vars.put(declVar, thisVal);
