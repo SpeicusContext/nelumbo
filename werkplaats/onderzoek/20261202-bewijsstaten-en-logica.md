@@ -27,8 +27,8 @@ Per binding zijn vier toestanden mogelijk:
 
 Het gaat dus niet alleen om drie waarden. Naast waar, onwaar en onbekend bestaat
 ook de inconsistente toestand. Dit sluit aan bij de vierwaardige logica van
-Belnap en Dunn, zonder daarmee de volledige Nelumbo-semantiek tot die logica te
-verklaren.
+Belnap en Dunn [1][2], zonder daarmee de volledige Nelumbo-semantiek tot die logica
+te verklaren.
 
 ## Waarom `refutations`
 
@@ -100,3 +100,12 @@ Gebruik voor de praktische discussie over resultaatvelden **refutations** als
 kandidaatnaam, met de definitie “bewezen onwaar”. Houd **negative facts** als
 bestaand alternatief. Neem de keuze voor een API-hernoeming pas na een aparte
 beslissing van de makers; deze notitie verandert die API niet.
+
+## Primaire bronnen
+
+1. Nuel D. Belnap (1977), “A Useful Four-Valued Logic”, in J. Michael Dunn en
+   George Epstein (red.), *Modern Uses of Multiple-Valued Logic*, D. Reidel,
+   Dordrecht, pp. 5–37. [doi:10.1007/978-94-010-1161-7_2](https://doi.org/10.1007/978-94-010-1161-7_2).
+2. J. Michael Dunn (1976), “Intuitive Semantics for First-Degree Entailments
+   and ‘Coupled Trees’”, *Philosophical Studies* 29(3), pp. 149–168.
+   [doi:10.1007/BF00373152](https://doi.org/10.1007/BF00373152).
