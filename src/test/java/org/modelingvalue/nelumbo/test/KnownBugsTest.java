@@ -29,7 +29,7 @@ import org.modelingvalue.nelumbo.tools.NelumboEvaluator.EvalResult;
 // from src/main/resources/org/modelingvalue/nelumbo/bugs/ whose query
 // expectations state the CORRECT behavior. While the bug exists the method is
 // ABORTED (grey); once fixed it FAILS with "KNOWN BUG APPEARS FIXED" - then
-// remove the @KnownBug and promote the method to RegressionTest (thirty-five
+// remove the @KnownBug and promote the method to RegressionTest (thirty-six
 // promoted so far: two on 2026-09-11, three on 2026-09-24, four on 2026-09-25,
 // one on 2026-10-02, five on 2026-10-06, on 2026-10-18 one merged from
 // three unbound-lookup repros whose remaining expectations were wrong: a
@@ -99,6 +99,8 @@ import org.modelingvalue.nelumbo.tools.NelumboEvaluator.EvalResult;
 // Promoted on 2026-12-02: typed-head-variable-open-query, set-builder-equals-any-set.
 // Promoted on 2026-12-03: nested-generic-struct-expression-equality; common
 // supertypes include argument-wise recursive candidates.
+// Promoted on 2026-12-03: nested-argument-variable-not-navigated; deep fact
+// indexing binds variables nested in literal arguments.
 //
 // Findings WITHOUT an .nl repro (from the 2026-09-07 review; kept here so
 // they are not lost - they cannot be tested from this suite):
@@ -174,12 +176,6 @@ public class KnownBugsTest extends NelumboTestBase {
     }
 
     // ==== logic / quantifiers / facts ====
-
-    @KnownBug("variable nested in a fact argument (owns(Piet,box(n))) is not bound by the lookup")
-    @Test
-    public void nestedArgumentVariableNotNavigated() {
-        bugResource("nested-argument-variable-not-navigated.nl");
-    }
 
     // ==== stdlib: numbers / strings / collections / datetime ====
 

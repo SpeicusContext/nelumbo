@@ -16,10 +16,12 @@ package org.modelingvalue.nelumbo.test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.IOException;
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 import org.junit.jupiter.api.RepeatedTest;
@@ -31,6 +33,7 @@ import org.modelingvalue.collections.Set;
 import org.modelingvalue.collections.mutable.MutableMap;
 import org.modelingvalue.nelumbo.KnowledgeBase;
 import org.modelingvalue.nelumbo.NelumboConstants;
+import org.modelingvalue.nelumbo.Node;
 import org.modelingvalue.nelumbo.NodeInfo;
 import org.modelingvalue.nelumbo.integers.NInteger;
 import org.modelingvalue.nelumbo.lang.Type;
@@ -39,6 +42,8 @@ import org.modelingvalue.nelumbo.logic.InconsistencyException;
 import org.modelingvalue.nelumbo.logic.InferResult;
 import org.modelingvalue.nelumbo.logic.Predicate;
 import org.modelingvalue.nelumbo.rationals.Rational;
+import org.modelingvalue.nelumbo.syntax.ParseException;
+import org.modelingvalue.nelumbo.syntax.Parser;
 import org.modelingvalue.nelumbo.tools.NelumboEvaluator.Diagnostic;
 import org.modelingvalue.nelumbo.tools.NelumboEvaluator.EvalResult;
 import org.modelingvalue.nelumbo.tools.NelumboEvaluator.QueryOutcome;
@@ -284,6 +289,109 @@ public class RegressionTest extends NelumboTestBase {
 
     private static String queryLine(List<String> lines, String prefix) {
         return lines.stream().filter(line -> line.startsWith(prefix + " ")).findFirst().orElseThrow();
+    }
+
+    @RepeatedTest(10)
+    public void nestedArgumentVariableNotNavigated() {
+        testResource("nested-argument-variable-not-navigated.nl");
+    }
+
+    @Test
+    public void nestedArgumentSharedVariableFallbackRequiresStructuralMatch() {
+        testResource("nested-argument-shared-variable-structural-mismatch.nl");
+    }
+
+    @Test
+    public void nestedArgumentFactIndexKeysFollowHandCount() {
+        String source = """
+                import nelumbo.integers
+
+                Person :: Object
+                Nest :: Object
+                Pair :: Object
+                Boolean ::= owns(<Person>,<Nest>)
+                Boolean ::= holds(<Person>,<Pair>)
+                struct Nest ::= nest(<Nest>)
+                Nest ::= unit
+                struct Pair ::= pair(<Nest>,<Nest>)
+                Person ::= Piet
+
+                fact owns(Piet,nest(nest(nest(unit))))
+                fact holds(Piet,pair(nest(unit),nest(nest(unit))))
+                """;
+        run(() -> {
+            try {
+                Parser.parse(source);
+            } catch (ParseException e) {
+                fail(e);
+            }
+            java.util.Set<Node> keys = new HashSet<>();
+            java.util.Set<Node> siblingKeys = new HashSet<>();
+            Node original = null;
+            Node originalSiblings = null;
+            for (var entry : KnowledgeBase.current().facts()) {
+                Node key = entry.getKey();
+                String rendered = key.toString();
+                if (rendered.startsWith("owns(")) {
+                    keys.add(key);
+                    if (entry.getValue().isTrueCC()) {
+                        original = key;
+                    }
+                } else if (rendered.startsWith("holds(")) {
+                    siblingKeys.add(key);
+                    if (entry.getValue().isTrueCC()) {
+                        originalSiblings = key;
+                    }
+                }
+            }
+            int depth = 3;
+            assertEquals(depth + 3, keys.size(), "original, two outer variants, and one variant per nested level");
+            Node fact = original;
+            assertEquals(java.util.Set.of( //
+                    fact, //
+                    fact.set(new int[] { 0 }, Variable.DUMMY), //
+                    fact.set(new int[] { 1 }, Variable.DUMMY), //
+                    fact.set(new int[] { 1, 0 }, Variable.DUMMY), //
+                    fact.set(new int[] { 1, 0, 0 }, Variable.DUMMY), //
+                    fact.set(new int[] { 1, 0, 0, 0 }, Variable.DUMMY)), keys);
+            Node bothSiblings = originalSiblings.set(new int[] { 1, 0 }, Variable.DUMMY)
+                    .set(new int[] { 1, 1 }, Variable.DUMMY);
+            assertTrue(siblingKeys.contains(bothSiblings), siblingKeys::toString);
+            Node bothNestedLeaves = originalSiblings.set(new int[] { 1, 0, 0 }, Variable.DUMMY)
+                    .set(new int[] { 1, 1, 0, 0 }, Variable.DUMMY);
+            assertTrue(siblingKeys.contains(bothNestedLeaves), siblingKeys::toString);
+        });
+    }
+
+    @Test
+    public void nestedArgumentFactIndexLimitIsLoudAndAtomic() {
+        String source = """
+                import nelumbo.integers
+
+                Person :: Object
+                Tree :: Object
+                Boolean ::= owns(<Person>,<Tree>)
+                struct Tree ::= tree(<Integer>,<Integer>,<Integer>,<Integer>,<Integer>,<Integer>)
+                Person ::= Piet
+
+                fact owns(Piet,tree(1,2,3,4,5,6))
+                """;
+        run(() -> {
+            try {
+                Parser.parse(source);
+                fail("the fact index limit must reject the fact");
+            } catch (ParseException e) {
+                assertTrue(e.getMessage().contains("Fact index variant limit of 64 exceeded"), e.getMessage());
+            }
+            java.util.Set<Node> registered = new HashSet<>();
+            for (var entry : KnowledgeBase.current().facts()) {
+                Node key = entry.getKey();
+                if (key.toString().startsWith("owns(")) {
+                    registered.add(key);
+                }
+            }
+            assertEquals(java.util.Set.of(), registered, "the rejected fact and all its variants must be absent");
+        });
     }
 
     @RepeatedTest(10)
