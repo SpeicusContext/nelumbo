@@ -404,6 +404,16 @@ public class RegressionTest extends NelumboTestBase {
     }
 
     @RepeatedTest(10)
+    public void setBuilderEqualsAnySet() {
+        testResource("set-builder-equals-any-set.nl");
+    }
+
+    @RepeatedTest(10)
+    public void setBuilderAbsEqualityUndecided() {
+        testResource("set-builder-abs-equality-undecided.nl");
+    }
+
+    @RepeatedTest(10)
     public void emptyCollectionLiteralRejectedAsArgument() {
         testResource("empty-collection-literal-rejected-as-argument.nl");
     }
