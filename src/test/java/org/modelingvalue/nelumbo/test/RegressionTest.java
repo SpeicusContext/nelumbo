@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.math.BigInteger;
 import java.util.List;
 
 import org.junit.jupiter.api.RepeatedTest;
@@ -24,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.modelingvalue.nelumbo.KnowledgeBase;
 import org.modelingvalue.nelumbo.NelumboConstants;
+import org.modelingvalue.nelumbo.rationals.Rational;
 import org.modelingvalue.nelumbo.tools.NelumboEvaluator.Diagnostic;
 import org.modelingvalue.nelumbo.tools.NelumboEvaluator.EvalResult;
 import org.modelingvalue.nelumbo.tools.NelumboEvaluator.QueryOutcome;
@@ -48,6 +50,34 @@ public class RegressionTest extends NelumboTestBase {
     }
 
     @RepeatedTest(10)
+    public void rationalSign() {
+        assertEquals(BigInteger.ONE, Rational.of(BigInteger.ZERO, BigInteger.valueOf(-5)).denominator());
+        testResource("rational-sign.nl");
+    }
+
+    @RepeatedTest(10)
+    public void rationalZeroFactor() throws IOException {
+        String name = "rational-zero-factor.nl";
+        String source = new String(
+                RegressionTest.class.getResourceAsStream(NelumboConstants.NELUMBO_TESTS + name).readAllBytes());
+        List<String> lines = source.lines().toList();
+        List<String> expected = List.of( //
+                lineOf(lines, "r(1/0) = a") + ":1: Rational denominator is zero", //
+                lineOf(lines, "r(0/0) = a") + ":1: Rational denominator is zero");
+        EvalResult result = evaluate(source, name, 60_000);
+        List<String> found = result.diagnostics().stream().map(d -> d.line() + ":" + d.col() + ": " + d.message())
+                .toList();
+        assertEquals(expected.stream().sorted().toList(), found.stream().sorted().toList());
+        List<String> unanswered = result.queries().stream().filter(q -> q.result() == null).map(QueryOutcome::query)
+                .sorted().toList();
+        assertEquals(List.of("r(0/0)=a", "r(1/0)=a"), unanswered);
+        List<QueryOutcome> checked = result.queries().stream().filter(q -> q.expectationMatched() != null).toList();
+        assertEquals(18, result.queries().size(), "queries: " + result.queries());
+        assertEquals(16, checked.size(), "queries with an expectation: " + result.queries());
+        assertTrue(checked.stream().allMatch(QueryOutcome::expectationMatched), "mismatch: " + checked);
+    }
+
+    @RepeatedTest(10)
     public void literalTypeHolePatternMerge() {
         testResource("literal-type-hole-pattern-merge.nl");
     }
@@ -65,6 +95,31 @@ public class RegressionTest extends NelumboTestBase {
     @RepeatedTest(10)
     public void genericStructNestedEqualityBinding() {
         testResource("generic-struct-nested-equality-binding.nl");
+    }
+
+    @RepeatedTest(10)
+    public void multilineStringSpanningLines() {
+        testResource("multiline-string-spanning-lines.nl");
+    }
+
+    // The correct outcome is parse diagnostics, not an uncaught exception.
+    @RepeatedTest(10)
+    public void multilineStringAssert() throws IOException {
+        String name = "multiline-string-assert.nl";
+        String source = new String(
+                RegressionTest.class.getResourceAsStream(NelumboConstants.NELUMBO_TESTS + name).readAllBytes());
+        EvalResult result = evaluate(source, name, 60_000);
+        assertTrue(!result.diagnostics().isEmpty(), "diagnostics: " + result.diagnostics());
+    }
+
+    // The correct outcome is parse diagnostics, not an uncaught exception.
+    @RepeatedTest(10)
+    public void operatorSplitCombiningMarksNpe() throws IOException {
+        String name = "operator-split-combining-marks-npe.nl";
+        String source = new String(
+                RegressionTest.class.getResourceAsStream(NelumboConstants.NELUMBO_TESTS + name).readAllBytes());
+        EvalResult result = evaluate(source, name, 60_000);
+        assertTrue(!result.diagnostics().isEmpty(), "diagnostics: " + result.diagnostics());
     }
 
     @RepeatedTest(10)
@@ -290,6 +345,29 @@ public class RegressionTest extends NelumboTestBase {
         List<QueryOutcome> checked = result.queries().stream().filter(q -> q.expectationMatched() != null).toList();
         assertEquals(4, checked.size(), "queries with an expectation: " + result.queries());
         assertTrue(checked.stream().allMatch(QueryOutcome::expectationMatched), "mismatch: " + checked);
+    }
+
+    // An index outside the int range is compared with the index of a given
+    // element like any index outside the list: false, not the wrapped low 32 bits.
+    @RepeatedTest(10)
+    public void collectionsIndexPastIntRangeGivenElement() {
+        testResource("collections-index-past-int-range-given-element.nl");
+    }
+
+    // Every native route that reads or replaces the element at an index gives an
+    // error for a value outside the int range, as for any index outside the list,
+    // without answering from a wrapped low 32-bit value.
+    @RepeatedTest(10)
+    public void collectionsIndexWrapsPastIntRange() throws IOException {
+        String name = "collections-index-wraps-past-int-range.nl";
+        String source = new String(
+                RegressionTest.class.getResourceAsStream(NelumboConstants.NELUMBO_TESTS + name).readAllBytes());
+        EvalResult result = evaluate(source, name, 60_000);
+        long errors = result.diagnostics().size();
+        List<String> wrapped = result.queries().stream().filter(q -> q.result() != null)
+                .map(q -> q.query() + " ? " + q.result()).toList();
+        assertEquals(List.of(), wrapped, "queries answered from a wrapped index");
+        assertEquals(result.queries().size(), errors, "diagnostics: " + result.diagnostics());
     }
 
     // An undeclared name in a rule body is not a variable: the rule is not
