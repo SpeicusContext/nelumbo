@@ -29,7 +29,7 @@ import org.modelingvalue.nelumbo.tools.NelumboEvaluator.EvalResult;
 // from src/main/resources/org/modelingvalue/nelumbo/bugs/ whose query
 // expectations state the CORRECT behavior. While the bug exists the method is
 // ABORTED (grey); once fixed it FAILS with "KNOWN BUG APPEARS FIXED" - then
-// remove the @KnownBug and promote the method to RegressionTest (twenty-five
+// remove the @KnownBug and promote the method to RegressionTest (thirty-seven
 // promoted so far: two on 2026-09-11, three on 2026-09-24, four on 2026-09-25,
 // one on 2026-10-02, five on 2026-10-06, on 2026-10-18 one merged from
 // three unbound-lookup repros whose remaining expectations were wrong: a
@@ -56,7 +56,8 @@ import org.modelingvalue.nelumbo.tools.NelumboEvaluator.EvalResult;
 // Dedup review 2026-09-13 (criterion: truly identical construct): no merges.
 // collections-index-out-of-range (bare native index crash) != speculative-guard
 // (guard evaluation semantics); datetime multiply-overflow != year-360 (the
-// two crash repros were promoted on 2026-10-26); rational sign != zero-factor; the three reduction repros (bba88fc8 family)
+// two crash repros were promoted on 2026-10-26); rational sign != zero-factor
+// (both promoted on 2026-12-03); the three reduction repros (bba88fc8 family)
 // were all fixed and promoted to RegressionTest on 2026-09-24, and the whole
 // state/race cluster (empty-set-branch-in-map-lambda, neighbor-query-changes-
 // result, nondeterministic-inference) plus rule-pos-on-mapped-collection-list-
@@ -82,7 +83,26 @@ import org.modelingvalue.nelumbo.tools.NelumboEvaluator.EvalResult;
 // (NelumboTest.uniqueHoleNeedsAnotherHole). Promoted the same day:
 // open-set-intersection-closed (an intersection is closed only when every
 // element of a closed operand is listed by the other one).
+// Promoted on 2026-11-26: then-else-shared-variable-npe.
 // Promoted on 2026-11-26: integer-string-32bit, comment-after-operator.
+// Promoted on 2026-12-03 (pull requests #188 and #194): multiline-string-assert
+// (the -ea check of a token's text looks across the lines the token spans),
+// rational-sign and rational-zero-factor (every rational is reduced, with a
+// positive, non-zero denominator; a zero factor does not determine the other
+// factor).
+// Also promoted on 2026-12-03 (pull request #193):
+// collections-index-wraps-past-int-range. An index outside the int range is
+// handled as any index outside the list: an error where the element at the
+// index is read or replaced, false where it is compared with the index of a
+// given element (tests/collections-index-past-int-range-given-element.nl).
+// Promoted on 2026-12-02: given-result-call-crash, zero-arity-function-argument-crash.
+// Promoted on 2026-12-02: typed-head-variable-open-query, set-builder-equals-any-set.
+// Promoted on 2026-12-03: nested-generic-struct-expression-equality; common
+// supertypes include argument-wise recursive candidates.
+// Promoted on 2026-12-03: nested-argument-variable-not-navigated; deep fact
+// indexing binds variables nested in literal arguments.
+// Promoted on 2026-12-03: relation-guard-on-two-head-variables-hangs (existential
+// literal-bridge values are bound before recursive relations).
 //
 // Findings WITHOUT an .nl repro (from the 2026-09-07 review; kept here so
 // they are not lost - they cannot be tested from this suite):
@@ -139,12 +159,6 @@ public class KnownBugsTest extends NelumboTestBase {
 
     // ==== parser / diagnostics ====
 
-    @KnownBug("multi-line STRING token crashes checkToken with -ea")
-    @Test
-    public void multilineStringAssert() {
-        bugResource("multiline-string-assert.nl");
-    }
-
     @KnownBug("single-hole functor (Cell ::= <Integer>) is accepted, but an Integer in a Cell hole is rejected as of unexpected type")
     @Test
     public void singleHoleFunctorParserNpe() {
@@ -165,59 +179,7 @@ public class KnownBugsTest extends NelumboTestBase {
 
     // ==== logic / quantifiers / facts ====
 
-    @KnownBug("variable nested in a fact argument (owns(Piet,box(n))) is not bound by the lookup")
-    @Test
-    public void nestedArgumentVariableNotNavigated() {
-        bugResource("nested-argument-variable-not-navigated.nl");
-    }
-
-    @KnownBug("equality between nested generic structs with an expression inside (box(box(1+2))=box(box(3))) is false")
-    @Test
-    public void nestedGenericStructExpressionEquality() {
-        bugResource("nested-generic-struct-expression-equality.nl");
-    }
-
-    @KnownBug("conditional expression (c then x else y) whose condition and branch share a variable NPEs")
-    @Test
-    public void thenElseSharedVariableNpe() {
-        bugResource("then-else-shared-variable-npe.nl");
-    }
-
     // ==== stdlib: numbers / strings / collections / datetime ====
-
-    @KnownBug("normalize() keeps negative denominators: -2 > 0 inferred")
-    @Test
-    public void rationalSign() {
-        bugResource("rational-sign.nl");
-    }
-
-    @KnownBug("zero factor builds n/0 rationals")
-    @Test
-    public void rationalZeroFactor() {
-        bugResource("rational-zero-factor.nl");
-    }
-
-    // the correct behavior is an error per query, which bugResource (pass = no
-    // error) cannot express: every query must have an error and no result
-    @KnownBug("list index outside the int range wraps to its low 32 bits instead of an index error")
-    @Test
-    public void collectionsIndexWrapsPastIntRange() throws IOException {
-        String name = "collections-index-wraps-past-int-range.nl";
-        String source = new String(
-                KnownBugsTest.class.getResourceAsStream(NelumboConstants.NELUMBO_BUGS + name).readAllBytes());
-        EvalResult result = evaluate(source, name, 60_000);
-        long errors = result.diagnostics().size();
-        List<String> wrapped = result.queries().stream().filter(q -> q.result() != null)
-                .map(q -> q.query() + " ? " + q.result()).toList();
-        assertEquals(List.of(), wrapped, "queries answered from a wrapped index");
-        assertEquals(result.queries().size(), errors, "diagnostics: " + result.diagnostics());
-    }
-
-    @KnownBug("set-builder compared with a closed set literal holds for any set")
-    @Test
-    public void setBuilderEqualsAnySet() {
-        bugResource("set-builder-equals-any-set.nl");
-    }
 
     @KnownBug("year counted as 360 days in period comparison")
     @Test
@@ -225,22 +187,10 @@ public class KnownBugsTest extends NelumboTestBase {
         bugResource("datetime-year-360.nl");
     }
 
-    @KnownBug("0-arity function (lst == [1,2,3]) passed as an argument crashes a native with argument type mismatch")
-    @Test
-    public void zeroArityFunctionArgumentCrash() {
-        bugResource("zero-arity-function-argument-crash.nl");
-    }
-
     @KnownBug("function query with its result given (f(x) = [..] ? [()][]) diverges where f(x)=s ? answers in a second")
     @Test
     public void givenResultQueryDiverges() {
         bugResource("given-result-query-diverges.nl");
-    }
-
-    @KnownBug("function query whose given result is a call (g(1) = h(1), |l| = |m|) crashes with argument type mismatch: the call reaches a native unevaluated")
-    @Test
-    public void givenResultCallCrash() {
-        bugResource("given-result-call-crash.nl");
     }
 
     @KnownBug("date-time value with a time cannot be written bare in an expected result ([(2024-01-15T11:30)] does not parse)")
@@ -261,16 +211,16 @@ public class KnownBugsTest extends NelumboTestBase {
         bugResource("holeless-functor-in-transformation.nl");
     }
 
-    @KnownBug("rule head variable of a narrower type (Female f) yields bindings of the wrong type for an open query (Who is a sister of Piet lists a Male)")
+    @KnownBug("equality with a 0-arity function depends on the operand side")
     @Test
-    public void typedHeadVariableOpenQuery() {
-        bugResource("typed-head-variable-open-query.nl");
+    public void zeroArityEqualitySideDependent() {
+        bugResource("zero-arity-equality-side-dependent.nl");
     }
 
-    @KnownBug("recursive relation whose if-guards compare two head variables (ok(n,d) <=> true if d>=n, ok(n,d+1) if d<n) does not terminate")
+    @KnownBug("function call as the given result of a set builder crashes in the reverse operand order")
     @Test
-    public void relationGuardOnTwoHeadVariablesHangs() {
-        bugResource("relation-guard-on-two-head-variables-hangs.nl");
+    public void givenResultSetBuilderCallCrash() {
+        bugResource("given-result-set-builder-call-crash.nl");
     }
 
 }
