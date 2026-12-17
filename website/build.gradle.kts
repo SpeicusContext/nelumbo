@@ -36,11 +36,11 @@ dependencies {
     implementation(project(":cli"))
     implementation(project(":lsp:server"))
     implementation(libs.lsp4j)
-    implementation("io.javalin:javalin:7.2.4")
+    implementation("io.javalin:javalin:7.3.0")
     implementation(libs.jackson.databind)
     // markdown -> html for the /docs pages (module-unique dependency, so not in the version catalog)
-    implementation("org.commonmark:commonmark:0.32.0")
-    implementation("org.commonmark:commonmark-ext-gfm-tables:0.32.0")
+    implementation("org.commonmark:commonmark:0.33.0")
+    implementation("org.commonmark:commonmark-ext-gfm-tables:0.33.0")
     runtimeOnly(libs.slf4j.simple)
 
     testImplementation(libs.junit.jupiter)
@@ -145,6 +145,17 @@ tasks.register<JavaExec>("slideDeck") {
     classpath = sourceSets.main.get().output.classesDirs + configurations.runtimeClasspath.get()
     mainClass.set("org.modelingvalue.nelumbo.website.SlideDeck")
     args(deck.asFile.absolutePath, colored.get().asFile.absolutePath)
+}
+
+// The slides of build-slides (docs/site, needs Docker) as one pdf, a page per slide, printed by Playwright's chromium
+// or else an installed Chrome or Edge. npmBundle installs Playwright itself (npm ci).
+tasks.register<Exec>("slidesPdf") {
+    description = "print the slide deck to build/slides/nelumbo-slides.pdf"
+    dependsOn(":build-slides", npmBundle)
+    val site = rootProject.layout.projectDirectory.dir("docs/site").asFile.absolutePath
+    val pdf  = rootProject.layout.buildDirectory.file("slides/nelumbo-slides.pdf").get().asFile.absolutePath
+    workingDir = frontendDir.asFile
+    commandLine(findNpm(), "run", "slides:pdf", "--", site, pdf)
 }
 
 tasks.register<ShadowJar>("serverJar") {

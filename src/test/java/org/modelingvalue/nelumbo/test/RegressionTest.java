@@ -17,6 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.RepeatedTest;
@@ -24,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.modelingvalue.nelumbo.KnowledgeBase;
 import org.modelingvalue.nelumbo.NelumboConstants;
+import org.modelingvalue.nelumbo.rationals.Rational;
 import org.modelingvalue.nelumbo.tools.NelumboEvaluator.Diagnostic;
 import org.modelingvalue.nelumbo.tools.NelumboEvaluator.EvalResult;
 import org.modelingvalue.nelumbo.tools.NelumboEvaluator.QueryOutcome;
@@ -48,8 +51,46 @@ public class RegressionTest extends NelumboTestBase {
     }
 
     @RepeatedTest(10)
+    public void rationalSign() {
+        assertEquals(BigInteger.ONE, Rational.of(BigInteger.ZERO, BigInteger.valueOf(-5)).denominator());
+        testResource("rational-sign.nl");
+    }
+
+    @RepeatedTest(10)
+    public void rationalZeroFactor() throws IOException {
+        String name = "rational-zero-factor.nl";
+        String source = new String(
+                RegressionTest.class.getResourceAsStream(NelumboConstants.NELUMBO_TESTS + name).readAllBytes());
+        List<String> lines = source.lines().toList();
+        List<String> expected = List.of( //
+                lineOf(lines, "r(1/0) = a") + ":1: Rational denominator is zero", //
+                lineOf(lines, "r(0/0) = a") + ":1: Rational denominator is zero");
+        EvalResult result = evaluate(source, name, 60_000);
+        List<String> found = result.diagnostics().stream().map(d -> d.line() + ":" + d.col() + ": " + d.message())
+                .toList();
+        assertEquals(expected.stream().sorted().toList(), found.stream().sorted().toList());
+        List<String> unanswered = result.queries().stream().filter(q -> q.result() == null).map(QueryOutcome::query)
+                .sorted().toList();
+        assertEquals(List.of("r(0/0)=a", "r(1/0)=a"), unanswered);
+        List<QueryOutcome> checked = result.queries().stream().filter(q -> q.expectationMatched() != null).toList();
+        assertEquals(18, result.queries().size(), "queries: " + result.queries());
+        assertEquals(16, checked.size(), "queries with an expectation: " + result.queries());
+        assertTrue(checked.stream().allMatch(QueryOutcome::expectationMatched), "mismatch: " + checked);
+    }
+
+    @RepeatedTest(10)
     public void literalTypeHolePatternMerge() {
         testResource("literal-type-hole-pattern-merge.nl");
+    }
+
+    @RepeatedTest(10)
+    public void integerString32bit() {
+        testResource("integer-string-32bit.nl");
+    }
+
+    @RepeatedTest(10)
+    public void commentAfterOperator() {
+        testResource("comment-after-operator.nl");
     }
 
     @RepeatedTest(10)
@@ -72,6 +113,7 @@ public class RegressionTest extends NelumboTestBase {
         assertTrue(!result.diagnostics().isEmpty(), "diagnostics: " + result.diagnostics());
     }
 
+    // The correct outcome is parse diagnostics, not an uncaught exception.
     @RepeatedTest(10)
     public void operatorSplitCombiningMarksNpe() throws IOException {
         String name = "operator-split-combining-marks-npe.nl";
@@ -84,6 +126,115 @@ public class RegressionTest extends NelumboTestBase {
     @RepeatedTest(10)
     public void thenElseSharedVariable() {
         testResource("then-else-shared-variable-npe.nl");
+    }
+
+    @RepeatedTest(10)
+    public void nestedGenericStructExpressionEquality() {
+        testResource("nested-generic-struct-expression-equality.nl");
+    }
+
+    @Test
+    public void nestedGenericStructExpressionEqualityColdWarmAndPermutations() throws IOException {
+        String name = "nested-generic-struct-expression-equality.nl";
+        List<String> lines = resourceLines(name);
+        String declarations = declarations(lines);
+        String equal = queryLine(lines, "box(box(1+2))=box(box(3))");
+        String unequal = queryLine(lines, "box(box(1+2))=box(box(4))");
+        String inner = queryLine(lines, "box(1+2)=box(3)");
+        String binding = queryLine(lines, "box(box(1+2))=b");
+
+        int run = 0;
+        for (String query : List.of(equal, unequal)) {
+            assertQueryOrder(declarations, "cold-" + run++, query);
+        }
+        assertQueryOrder(declarations, "binding-warm-up", binding, equal);
+        assertQueryOrder(declarations, "inner-only-warm-up", inner, equal);
+        for (List<String> permutation : List.of(//
+                List.of(equal, inner, binding), //
+                List.of(equal, binding, inner), //
+                List.of(inner, equal, binding), //
+                List.of(inner, binding, equal), //
+                List.of(binding, equal, inner), //
+                List.of(binding, inner, equal))) {
+            assertQueryOrder(declarations, "permutation-" + run++, permutation.toArray(String[]::new));
+        }
+    }
+
+    @Test
+    public void nestedGenericStructExpressionEqualityRecursiveColdWarmAndPermutations() throws IOException {
+        List<String> lines = resourceLines("nested-generic-struct-expression-equality.nl");
+        String declarations = declarations(lines);
+        String binding = queryLine(lines, "box(box(1+2))=b");
+        String inner = queryLine(lines, "box(1+2)=box(3)");
+        List<String> queries = List.of(//
+                queryLine(lines, "box(box(3))=box(box(1+2))"), //
+                queryLine(lines, "box(box(box(1+2)))=box(box(box(3)))"), //
+                queryLine(lines, "box(box(1+2))!=box(box(3))"), //
+                queryLine(lines, "crate(box(3))=crate(box(1+2))"));
+
+        int run = 0;
+        for (String query : queries) {
+            assertQueryOrder(declarations, "recursive-cold-" + run++, query);
+            assertQueryOrder(declarations, "recursive-binding-warm-" + run++, binding, query);
+            assertQueryOrder(declarations, "recursive-inner-warm-" + run++, inner, query);
+        }
+        for (List<String> permutation : permutations(queries)) {
+            assertQueryOrder(declarations, "recursive-permutation-" + run++, permutation.toArray(String[]::new));
+        }
+    }
+
+    private static List<List<String>> permutations(List<String> queries) {
+        if (queries.size() == 1) {
+            return List.of(queries);
+        }
+        List<List<String>> result = new ArrayList<>();
+        for (String query : queries) {
+            List<String> rest = new ArrayList<>(queries);
+            rest.remove(query);
+            for (List<String> tail : permutations(rest)) {
+                List<String> permutation = new ArrayList<>();
+                permutation.add(query);
+                permutation.addAll(tail);
+                result.add(List.copyOf(permutation));
+            }
+        }
+        return result;
+    }
+
+    @Test
+    public void nestedGenericStructExpressionEqualityReflexiveColdAndWarm() throws IOException {
+        List<String> lines = resourceLines("nested-generic-struct-expression-equality.nl");
+        String declarations = declarations(lines);
+        String binding = queryLine(lines, "box(box(1+2))=b");
+        int run = 0;
+        for (String query : List.of(//
+                queryLine(lines, "box(box(1+2))=box(box(1+2))"), //
+                queryLine(lines, "box(box(box(1+2)))=box(box(box(1+2)))"))) {
+            assertQueryOrder(declarations, "reflexive-cold-" + run++, query);
+            assertQueryOrder(declarations, "reflexive-warm-" + run++, binding, query);
+        }
+    }
+
+    private static List<String> resourceLines(String name) throws IOException {
+        String source = new String(
+                RegressionTest.class.getResourceAsStream(NelumboConstants.NELUMBO_TESTS + name).readAllBytes());
+        return source.lines().toList();
+    }
+
+    private static String declarations(List<String> lines) {
+        return String.join("\n", lines.stream().takeWhile(line -> !line.contains(" ? [")).toList()) + "\n";
+    }
+
+    private void assertQueryOrder(String declarations, String name, String... queries) {
+        EvalResult result = evaluate(declarations + String.join("\n", queries) + "\n", name, 60_000);
+        assertEquals(List.of(), result.diagnostics(), name);
+        assertEquals(queries.length, result.queries().size(), name);
+        assertTrue(result.queries().stream().allMatch(query -> Boolean.TRUE.equals(query.expectationMatched())),
+                () -> name + ": " + result.queries());
+    }
+
+    private static String queryLine(List<String> lines, String prefix) {
+        return lines.stream().filter(line -> line.startsWith(prefix + " ")).findFirst().orElseThrow();
     }
 
     @RepeatedTest(10)
@@ -280,6 +431,19 @@ public class RegressionTest extends NelumboTestBase {
         testResource("empty-collection-literal-rejected-as-argument.nl");
     }
 
+    // a date-time value with a time can be written bare in an expected result
+    // (was bugs/datetime-bare-binding-value.nl)
+    @RepeatedTest(10)
+    public void datetimeBareBindingValue() {
+        testResource("datetime-bare-binding-value.nl");
+    }
+
+    // period comparison counts a year as 365 days (was bugs/datetime-year-360.nl)
+    @RepeatedTest(10)
+    public void datetimeYear360() {
+        testResource("datetime-year-360.nl");
+    }
+
     // An exception in a built-in operation leaves the query unknown: an error
     // with the exception's message and no result; the other queries still
     // evaluate (was bugs/integers-div-zero.nl,
@@ -309,6 +473,29 @@ public class RegressionTest extends NelumboTestBase {
         List<QueryOutcome> checked = result.queries().stream().filter(q -> q.expectationMatched() != null).toList();
         assertEquals(4, checked.size(), "queries with an expectation: " + result.queries());
         assertTrue(checked.stream().allMatch(QueryOutcome::expectationMatched), "mismatch: " + checked);
+    }
+
+    // An index outside the int range is compared with the index of a given
+    // element like any index outside the list: false, not the wrapped low 32 bits.
+    @RepeatedTest(10)
+    public void collectionsIndexPastIntRangeGivenElement() {
+        testResource("collections-index-past-int-range-given-element.nl");
+    }
+
+    // Every native route that reads or replaces the element at an index gives an
+    // error for a value outside the int range, as for any index outside the list,
+    // without answering from a wrapped low 32-bit value.
+    @RepeatedTest(10)
+    public void collectionsIndexWrapsPastIntRange() throws IOException {
+        String name = "collections-index-wraps-past-int-range.nl";
+        String source = new String(
+                RegressionTest.class.getResourceAsStream(NelumboConstants.NELUMBO_TESTS + name).readAllBytes());
+        EvalResult result = evaluate(source, name, 60_000);
+        long errors = result.diagnostics().size();
+        List<String> wrapped = result.queries().stream().filter(q -> q.result() != null)
+                .map(q -> q.query() + " ? " + q.result()).toList();
+        assertEquals(List.of(), wrapped, "queries answered from a wrapped index");
+        assertEquals(result.queries().size(), errors, "diagnostics: " + result.diagnostics());
     }
 
     // An undeclared name in a rule body is not a variable: the rule is not
@@ -483,6 +670,39 @@ public class RegressionTest extends NelumboTestBase {
     @RepeatedTest(10)
     public void typeVariableNamePrefixSplit() {
         testResource("type-variable-name-prefix-split.nl");
+    }
+
+    @RepeatedTest(10)
+    public void typedHeadVariableOpenQuery() throws IOException {
+        String name = "typed-head-variable-open-query.nl";
+        String source = new String(
+                RegressionTest.class.getResourceAsStream(NelumboConstants.NELUMBO_TESTS + name).readAllBytes());
+        testResource(name);
+
+        List<String> lines = source.lines().toList();
+        int firstQuery = lineOf(lines, "Who is a sister of Piet") - 1;
+        String declarations = String.join("\n", lines.subList(0, firstQuery)) + "\n";
+        List<String> queries = lines.subList(firstQuery, firstQuery + 3);
+        List<String> expected = List.of("[(Who=Marie),..][..]", "[..][..]", "[()][]");
+        for (int i = 0; i < queries.size(); i++) {
+            for (int j = 0; j < queries.size(); j++) {
+                for (int k = 0; k < queries.size(); k++) {
+                    if (i != j && i != k && j != k) {
+                        List<Integer> order = List.of(i, j, k);
+                        String orderedQueries = order.stream().map(queries::get).reduce("", (a, b) -> a + b + "\n");
+                        // Repeating the sequence distinguishes the direct result from its memoized counterpart.
+                        EvalResult result = evaluate(declarations + orderedQueries + orderedQueries, name, 60_000);
+                        assertEquals(List.of(), result.diagnostics(), "query order: " + order);
+                        assertEquals(2 * queries.size(), result.queries().size(), "query order: " + order);
+                        for (int q = 0; q < 2 * order.size(); q++) {
+                            QueryOutcome outcome = result.queries().get(q);
+                            assertEquals(expected.get(order.get(q % order.size())), outcome.result(), "query order: " + order);
+                            assertEquals(Boolean.TRUE, outcome.expectationMatched(), "query order: " + order);
+                        }
+                    }
+                }
+            }
+        }
     }
 
 }

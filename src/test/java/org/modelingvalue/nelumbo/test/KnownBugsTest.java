@@ -29,7 +29,7 @@ import org.modelingvalue.nelumbo.tools.NelumboEvaluator.EvalResult;
 // from src/main/resources/org/modelingvalue/nelumbo/bugs/ whose query
 // expectations state the CORRECT behavior. While the bug exists the method is
 // ABORTED (grey); once fixed it FAILS with "KNOWN BUG APPEARS FIXED" - then
-// remove the @KnownBug and promote the method to RegressionTest (twenty-eight
+// remove the @KnownBug and promote the method to RegressionTest (thirty-four
 // promoted so far: two on 2026-09-11, three on 2026-09-24, four on 2026-09-25,
 // one on 2026-10-02, five on 2026-10-06, on 2026-10-18 one merged from
 // three unbound-lookup repros whose remaining expectations were wrong: a
@@ -56,7 +56,8 @@ import org.modelingvalue.nelumbo.tools.NelumboEvaluator.EvalResult;
 // Dedup review 2026-09-13 (criterion: truly identical construct): no merges.
 // collections-index-out-of-range (bare native index crash) != speculative-guard
 // (guard evaluation semantics); datetime multiply-overflow != year-360 (the
-// two crash repros were promoted on 2026-10-26); rational sign != zero-factor; the three reduction repros (bba88fc8 family)
+// two crash repros were promoted on 2026-10-26); rational sign != zero-factor
+// (both promoted on 2026-12-03); the three reduction repros (bba88fc8 family)
 // were all fixed and promoted to RegressionTest on 2026-09-24, and the whole
 // state/race cluster (empty-set-branch-in-map-lambda, neighbor-query-changes-
 // result, nondeterministic-inference) plus rule-pos-on-mapped-collection-list-
@@ -82,10 +83,29 @@ import org.modelingvalue.nelumbo.tools.NelumboEvaluator.EvalResult;
 // (NelumboTest.uniqueHoleNeedsAnotherHole). Promoted the same day:
 // open-set-intersection-closed (an intersection is closed only when every
 // element of a closed operand is listed by the other one).
-// Promoted on 2026-11-19: generic-struct-nested-equality-binding,
-// multiline-string-assert and operator-split-combining-marks-npe; on 2026-11-20:
-// then-else-shared-variable-npe.
-// Promoted on 2026-11-22: type-variable-name-prefix-split.
+// Promoted on 2026-11-20: then-else-shared-variable-npe.
+// Promoted on 2026-11-26: integer-string-32bit, comment-after-operator.
+// Promoted on 2026-12-03 (pull requests #188 and #194): multiline-string-assert
+// (the -ea check of a token's text looks across the lines the token spans),
+// rational-sign and rational-zero-factor (every rational is reduced, with a
+// positive, non-zero denominator; a zero factor does not determine the other
+// factor).
+// Also promoted on 2026-12-03 (pull request #193):
+// collections-index-wraps-past-int-range. An index outside the int range is
+// handled as any index outside the list: an error where the element at the
+// index is read or replaced, false where it is compared with the index of a
+// given element (tests/collections-index-past-int-range-given-element.nl).
+// Promoted on 2026-12-08 (pull requests #198 and #200):
+// typed-head-variable-open-query (a rule match keeps the narrower of two
+// related variable types and rejects a concrete value outside the type of the
+// head variable) and nested-generic-struct-expression-equality (the common
+// type of two generic types with the same constructor is taken per type
+// argument).
+// Promoted on 2026-12-09 (issues #171 and #172): datetime-bare-binding-value
+// (the DateTime literal has precedence 101, so a date-time is one value in the
+// <Literal#100> hole of a bare expected result) and datetime-year-360 (period
+// comparison counts every 12 months as a year of 365 days, the months left as
+// 30 days each).
 //
 // Findings WITHOUT an .nl repro (from the 2026-09-07 review; kept here so
 // they are not lost - they cannot be tested from this suite):
@@ -148,12 +168,6 @@ public class KnownBugsTest extends NelumboTestBase {
         bugResource("query-without-expectation-glues-next-list.nl");
     }
 
-    @KnownBug("// directly after operator char swallowed into operator token")
-    @Test
-    public void commentAfterOperator() {
-        bugResource("comment-after-operator.nl");
-    }
-
     @KnownBug("single-hole functor (Cell ::= <Integer>) is accepted, but an Integer in a Cell hole is rejected as of unexpected type")
     @Test
     public void singleHoleFunctorParserNpe() {
@@ -172,6 +186,18 @@ public class KnownBugsTest extends NelumboTestBase {
         assertTrue(result.diagnostics().get(0).message().startsWith("Unexpected token '<'"), "diagnostics: " + result.diagnostics());
     }
 
+    @KnownBug("line starting with `first in` or `last in` after a query without an expected result is a parse error (Unexpected token 'in', expected 'index') and that query gets no result")
+    @Test
+    public void querySwallowedByNextLineFunction() {
+        bugResource("query-swallowed-by-next-line-function.nl");
+    }
+
+    @KnownBug("functor with more than 6 type holes cannot be declared (Exception during construction)")
+    @Test
+    public void functorWithSevenHoles() {
+        bugResource("functor-with-seven-holes.nl");
+    }
+
     // ==== logic / quantifiers / facts ====
 
     @KnownBug("variable nested in a fact argument (owns(Piet,box(n))) is not bound by the lookup")
@@ -180,52 +206,18 @@ public class KnownBugsTest extends NelumboTestBase {
         bugResource("nested-argument-variable-not-navigated.nl");
     }
 
+    @KnownBug("conditional expression (c then x else y) whose condition and branch share a variable NPEs")
+    @Test
+    public void thenElseSharedVariableNpe() {
+        bugResource("then-else-shared-variable-npe.nl");
+    }
+
     // ==== stdlib: numbers / strings / collections / datetime ====
-
-    @KnownBug("normalize() keeps negative denominators: -2 > 0 inferred")
-    @Test
-    public void rationalSign() {
-        bugResource("rational-sign.nl");
-    }
-
-    @KnownBug("zero factor builds n/0 rationals")
-    @Test
-    public void rationalZeroFactor() {
-        bugResource("rational-zero-factor.nl");
-    }
-
-    @KnownBug("int(...) uses Integer.parseInt: silent 32-bit limit")
-    @Test
-    public void integerString32bit() {
-        bugResource("integer-string-32bit.nl");
-    }
-
-    // the correct behavior is an error per query, which bugResource (pass = no
-    // error) cannot express: every query must have an error and no result
-    @KnownBug("list index outside the int range wraps to its low 32 bits instead of an index error")
-    @Test
-    public void collectionsIndexWrapsPastIntRange() throws IOException {
-        String name = "collections-index-wraps-past-int-range.nl";
-        String source = new String(
-                KnownBugsTest.class.getResourceAsStream(NelumboConstants.NELUMBO_BUGS + name).readAllBytes());
-        EvalResult result = evaluate(source, name, 60_000);
-        long errors = result.diagnostics().size();
-        List<String> wrapped = result.queries().stream().filter(q -> q.result() != null)
-                .map(q -> q.query() + " ? " + q.result()).toList();
-        assertEquals(List.of(), wrapped, "queries answered from a wrapped index");
-        assertEquals(result.queries().size(), errors, "diagnostics: " + result.diagnostics());
-    }
 
     @KnownBug("set-builder compared with a closed set literal holds for any set")
     @Test
     public void setBuilderEqualsAnySet() {
         bugResource("set-builder-equals-any-set.nl");
-    }
-
-    @KnownBug("year counted as 360 days in period comparison")
-    @Test
-    public void datetimeYear360() {
-        bugResource("datetime-year-360.nl");
     }
 
     @KnownBug("0-arity function (lst == [1,2,3]) passed as an argument crashes a native with argument type mismatch")
@@ -246,12 +238,6 @@ public class KnownBugsTest extends NelumboTestBase {
         bugResource("given-result-call-crash.nl");
     }
 
-    @KnownBug("date-time value with a time cannot be written bare in an expected result ([(2024-01-15T11:30)] does not parse)")
-    @Test
-    public void datetimeBareBindingValue() {
-        bugResource("datetime-bare-binding-value.nl");
-    }
-
     @KnownBug("pattern starting with a repetition of holes (<(> <Person> <,> , <)+> are friends) accepts only one element")
     @Test
     public void leadingRepetitionPattern() {
@@ -262,12 +248,6 @@ public class KnownBugsTest extends NelumboTestBase {
     @Test
     public void holelessFunctorInTransformation() {
         bugResource("holeless-functor-in-transformation.nl");
-    }
-
-    @KnownBug("rule head variable of a narrower type (Female f) yields bindings of the wrong type for an open query (Who is a sister of Piet lists a Male)")
-    @Test
-    public void typedHeadVariableOpenQuery() {
-        bugResource("typed-head-variable-open-query.nl");
     }
 
     @KnownBug("recursive relation whose if-guards compare two head variables (ok(n,d) <=> true if d>=n, ok(n,d+1) if d<n) does not terminate")
